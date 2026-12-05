@@ -196,6 +196,69 @@ def state():
     return runtime.snapshot()
 
 
+# ---- hyperparameters: the six case-study knobs, visible in the app; edits are operator-gated and audited ----
+# field -> (label, type, min, max, editable, why-not-editable)
+_HPARAMS = {
+    "chunk_size_tokens": ("Chunk size (tokens)", int, 100, 2000, False, "Baked into the index at ingest; changing it requires `ingest --rebuild`."),
+    "chunk_overlap_tokens": ("Chunk overlap (tokens)", int, 0, 500, False, "Baked into the index at ingest; changing it requires `ingest --rebuild`."),
+    "max_hops": ("Max hops (default)", int, 1, 3, False, "Owned by the SRE agent, which throttles 3 -> 1 under load; set per request via the Query Console."),
+    "top_k_edges": ("Top-K edges per seed", int, 1, 100, True, ""),
+    "rrf_k": ("RRF smoothing constant k", int, 1, 500, True, ""),
+    "synthesis_temperature": ("Synthesis temperature", float, 0.0, 1.0, True, ""),
+    "extraction_temperature": ("Extraction temperature", float, 0.0, 1.0, True, ""),
+    "cache_cosine_threshold": ("Semantic cache cosine threshold", float, 0.5, 1.0, True, ""),
+}
+_CONFIG_AUDIT = ROOT / "data" / "config_audit.jsonl"
+
+
+class ConfigIn(BaseModel):
+    changes: dict[str, float]
+    reviewer: str = Field(min_length=3, max_length=80)
+
+
+@app.get("/api/config")
+def get_config():
+    live_hops = runtime.max_hops
+    fields = []
+    for k, (label, typ, lo, hi, editable, why) in _HPARAMS.items():
+        val = live_hops if k == "max_hops" else getattr(settings, k)
+        fields.append({"key": k, "label": label, "value": val, "min": lo, "max": hi, "editable": editable, "reason": why,
+                       "default": type(settings).model_fields[k].default})
+    trail = []
+    if _CONFIG_AUDIT.exists():
+        trail = [json.loads(x) for x in _CONFIG_AUDIT.read_text().splitlines()[-20:]]
+    return {"fields": fields, "thresholds": {k: getattr(settings, k) for k in settings.model_fields if k.startswith(("kpi_", "sre_"))},
+            "audit": trail[::-1]}
+
+
+@app.put("/api/config")
+def put_config(body: ConfigIn, who: str = Depends(require_operator)):
+    svc = get_service()
+    applied = {}
+    for k, v in body.changes.items():
+        spec = _HPARAMS.get(k)
+        if spec is None:
+            raise HTTPException(400, f"unknown hyperparameter {k!r}")
+        _label, typ, lo, hi, editable, why = spec
+        if not editable:
+            raise HTTPException(409, f"{k} is read-only: {why}")
+        if not (lo <= v <= hi):
+            raise HTTPException(422, f"{k} must be in [{lo}, {hi}]")
+        applied[k] = (typ(v), getattr(settings, k))
+    if not applied:
+        raise HTTPException(400, "no changes")
+    for k, (new, _old) in applied.items():
+        setattr(settings, k, new)
+    if "cache_cosine_threshold" in applied:  # captured at construction, so push it into the live cache
+        svc.engine.cache.threshold = applied["cache_cosine_threshold"][0]
+    entry = {"ts": time.time(), "reviewer": body.reviewer, "caller": who,
+             "changes": {k: {"from": old, "to": new} for k, (new, old) in applied.items()}}
+    _CONFIG_AUDIT.parent.mkdir(parents=True, exist_ok=True)
+    with _CONFIG_AUDIT.open("a") as f:
+        f.write(json.dumps(entry) + "\n")
+    return {"status": "applied", "entry": entry}
+
+
 dist = ROOT / "ui" / "dist"
 if dist.exists():
     app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")

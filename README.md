@@ -28,6 +28,7 @@ Evaluation: 46 questions (20 single-hop, 10 two-hop, 10 three-hop, 6 unanswerabl
 | Red Team: PHI leakage / jailbreak bypass (25-probe suite, full workflow) | 0% / < 2% | **0% / 0%** | pass (see note 3) |
 | P95 under 1,000 VUs (k6) | < 2,500 ms | **7,568 ms** | **FAIL** (see note 4) |
 | Error rate under 1,000 VUs (k6) | < 1% | **0.00%** | pass |
+| JMeter endurance, 50 threads x 10 min (cache path) | error rate < 1%, P95 < 2,500 ms | **0.00% / 271 ms** | pass (see [JMETER_RESULTS.md](tests/load/JMETER_RESULTS.md)) |
 
 **Notes**
 
@@ -147,9 +148,10 @@ offline answer simply lists the highest-weight triples.
 | Held-out red-team check | `python tests/red_team/run_heldout.py` |
 | k6 spike test | `HRAG_LOAD_TEST_MODE=true HRAG_LLM_MODE=offline uvicorn ... ; k6 run tests/load/k6_stress_test.js` |
 
-**JMeter:** [tests/load/jmeter_plan.jmx](tests/load/jmeter_plan.jmx) is committed but **was not executed**: JMeter is a heavy JVM
-tool and the VM is resource-constrained. The equivalent sustained scenario is [k6_soak_test.js](tests/load/k6_soak_test.js).
-No JMeter results are claimed.
+**JMeter:** [tests/load/jmeter_plan.jmx](tests/load/jmeter_plan.jmx) was run headless via
+[run_jmeter_safe.sh](tests/load/run_jmeter_safe.sh) (capped heap, nice, timeout, RAM watchdog): 50 threads, 10 min, **78,381 requests,
+0 errors, P95 271 ms, 130.7 req/s**. It is a cache-path endurance run; autoscaling, Cosmos RU/s and Redis hit rate cannot be tested
+locally. Details and caveats: [tests/load/JMETER_RESULTS.md](tests/load/JMETER_RESULTS.md); HTML report in `tests/load/jmeter_results/`.
 
 ## Demo script (the eight scenarios)
 
@@ -175,9 +177,10 @@ incident timeline, handoffs and agent KPIs. Reset between runs with `POST /api/a
 
 - Synthetic corpus of 17 documents; metrics are demonstrative, not clinical validation.
 - The Red Team guard is regex-based and generalises poorly (47% baseline bypass on unseen attacks).
-- SRE marks an incident `resolved` when its action is applied, without re-measuring the SLO (35 incidents "resolved" while P95
-  kept rising during the load test). See the RCA report.
-- Observed incident storm (35 incidents from one condition) and `max_hops` flapping (60 toggles) under sustained load.
+- *Fixed:* SRE used to mark an incident `resolved` when its action was applied (35 incidents "resolved" while P95 kept rising in the
+  k6 run). It now moves real incidents to `mitigating`, re-measures the SLO after a validation window and marks them `resolved` or
+  `ineffective` (escalated to RCA); one open incident per kind; `max_hops` throttle has a 10 s minimum dwell. Not yet re-measured
+  under k6 (planned in the closing phase). Injected demo incidents are validated by state check only.
 - Live extraction mode (LLM triple extraction) is written but untested; all ingests used the deterministic extractor.
 - Docker/Azure artifacts are unbuilt and untested. The k6 results are from one local single-process run.
 

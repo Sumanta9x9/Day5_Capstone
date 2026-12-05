@@ -14,3 +14,4 @@ data/runbook.json
 data/telemetry.db*
 data/graph.db*
 tests/load/k6_run.log
+data/config_audit.jsonl
