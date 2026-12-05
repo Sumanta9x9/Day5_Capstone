@@ -11,6 +11,7 @@ from typing import Callable
 
 from ..adapters.telemetry import TelemetryStore
 from ..config import settings
+from .observability import MIN_EVENTS, ObservabilityAgent, _p95
 from .runbook import Runbook
 from .runtime import RuntimeState
 
@@ -24,9 +25,14 @@ def split_actions(action: str) -> list[str]:
 class SREAgent:
     def __init__(self, store: TelemetryStore, runbook: Runbook, runtime: RuntimeState,
                  cooldown_s: float = 30.0, load_threshold: int = 8,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, validation_window_s: float = 15.0,
+                 min_dwell_s: float = 10.0, circuit_after_failures: int = 2) -> None:
         self.store, self.runbook, self.runtime = store, runbook, runtime
         self.cooldown_s, self.load_threshold, self.clock = cooldown_s, load_threshold, clock
+        self.validation_window_s, self.min_dwell_s = validation_window_s, min_dwell_s
+        self.circuit_after_failures = circuit_after_failures
+        self._throttled_at = 0.0
+        self._failed_validations: list[float] = []
         self._lock = threading.RLock()
         self._probing = False
         self._circuit_incident: str | None = None
@@ -101,18 +107,103 @@ class SREAgent:
         snap = self.runtime.snapshot()
         self._audit(iid, "validate", "post-remediation state check " + ("passed" if validated else "FAILED"),
                     {"results": results, "state": snap})
-        status = "resolved" if validated else "open"
+        synthetic = bool(fresh.get("inject_ids"))
+        now = self.clock()
+        if not validated:
+            status = "open"
+        elif synthetic:  # demo injection: there is no real traffic to re-measure, so the state check is all we can verify
+            status = "resolved"
+        else:  # real incident: the action applied, but the SLO must still be re-measured (validate_pending)
+            status = "mitigating"
         resolution = (f"Applied {'+'.join(applied)} per runbook {entry['id']}; "
-                      f"validation {'passed' if validated else 'failed'}")
+                      f"state check {'passed' if validated else 'failed'}"
+                      + ("; awaiting SLO recovery check" if status == "mitigating" else ""))
         self.store.add_handoff(iid, "SRE", "Observability",
                                {"summary": f"{resolution}. State: {snap}", "validated": validated})
+        baseline = (fresh.get("evidence") or {}).get("metrics") or {}
         self.store.update_incident(iid, status=status, payload_patch={
             "agent_path": path, "resolution": resolution, "runbook_hit": True, "runbook_entry": entry["id"],
             "runbook_source": entry["source"], "applied_actions": applied, "expected_actions": actions,
-            "adherent": applied == actions, "validation": {"passed": validated, "results": results, "state": snap},
-            "resolved_at": self.clock() if validated else None})
+            "adherent": applied == actions, "validation": {"passed": validated, "results": results, "state": snap,
+                                                           "kind": "state-only (synthetic)" if synthetic else "state"},
+            "mitigating_since": now, "validate_after": now + self.validation_window_s,
+            "baseline": {k: baseline.get(k) for k in ("p95_latency_ms", "error_rate", "count_429", "count_cosmos_throttle")},
+            "resolved_at": now if status == "resolved" else None})
         return {"incident_id": iid, "status": status, "action": "+".join(applied),
                 "validated": validated, "escalated": False}
+
+    # ---------------- recovery validation ----------------
+    def validate_pending(self) -> list[dict]:
+        """Re-measure the SLO for every ``mitigating`` incident whose validation window has elapsed.
+
+        Recovered -> ``resolved``. Not recovered -> ``ineffective``: escalate to RCA ("remediation ineffective").
+        With too little traffic to judge, wait; after 3 windows resolve as unverified rather than hang forever.
+        """
+        out = []
+        for inc in self.store.list_incidents(200):
+            if inc["status"] == "mitigating" and self.clock() >= inc.get("validate_after", 0.0):
+                r = self._validate(inc)
+                if r:
+                    out.append(r)
+        return out
+
+    @staticmethod
+    def _recovered(kind: str, m: dict, post: list[dict]) -> tuple[bool, str]:
+        served = [t for t in post if not t.get("blocked")]
+        if kind == "latency_spike":
+            worst = max(m["p95_latency_ms"] or 0.0, _p95([float(t.get("latency_ms", 0)) for t in served]))
+            return worst <= settings.sre_p95_breach_ms, f"P95 {worst:.0f} ms vs SLO {settings.sre_p95_breach_ms:.0f} ms"
+        if kind == "rate_limit_429":
+            return m["count_429"] < MIN_EVENTS, f"{m['count_429']} upstream 429s after remediation"
+        if kind == "cosmos_throttle":
+            return m["count_cosmos_throttle"] < MIN_EVENTS, f"{m['count_cosmos_throttle']} datastore throttles after remediation"
+        if kind == "low_faithfulness":
+            f = m["faithfulness"]
+            return (f is None or f >= settings.kpi_faithfulness), f"faithfulness {f}"
+        n = sum(1 for t in post if t.get("anomaly") == kind)
+        return n < MIN_EVENTS, f"{n} traces still flagged {kind!r}"
+
+    def _validate(self, inc: dict) -> dict | None:
+        iid, kind, now = inc["id"], inc["kind"], self.clock()
+        since = float(inc.get("mitigating_since", 0.0))
+        post = [t for t in self.store.recent_traces(settings.sre_window * 4) if t.get("ts", 0) > since]
+        served = [t for t in post if not t.get("blocked")]
+        if len(served) < MIN_EVENTS:
+            if now < inc.get("validate_after", 0.0) + 2 * self.validation_window_s:
+                return None  # not enough evidence yet
+            self._audit(iid, "validate_recovery", "no traffic to judge recovery; resolved UNVERIFIED")
+            self.store.update_incident(iid, status="resolved", payload_patch={
+                "resolved_at": now, "recovery": {"verified": False, "reason": "insufficient traffic after remediation"}})
+            return {"incident_id": iid, "status": "resolved", "verified": False}
+        m = ObservabilityAgent._metrics(post)
+        ok, detail = self._recovered(kind, m, post)
+        base = (inc.get("baseline") or {}).get("p95_latency_ms")
+        improvement = None
+        if kind == "latency_spike" and base:
+            improvement = round(100.0 * (1 - max(m["p95_latency_ms"], _p95([float(t.get("latency_ms", 0)) for t in served])) / base), 1)
+        recovery = {"verified": True, "recovered": ok, "detail": detail, "n_post": len(served), "improvement_pct": improvement,
+                    "post": {k: m[k] for k in ("p95_latency_ms", "error_rate", "count_429", "count_cosmos_throttle")}}
+        if ok:
+            self._audit(iid, "validate_recovery", f"SLO recovered: {detail}", recovery)
+            self.store.update_incident(iid, status="resolved", payload_patch={"resolved_at": now, "recovery": recovery})
+            self.store.add_handoff(iid, "SRE", "Observability", {"summary": f"Recovery verified: {detail}", "validated": True})
+            return {"incident_id": iid, "status": "resolved", "verified": True}
+        # remediation did not work: say so, escalate, and consider opening the circuit
+        self._audit(iid, "validate_recovery", f"remediation INEFFECTIVE: {detail}", recovery)
+        path = list(inc.get("agent_path", [])) + (["RCA"] if "RCA" not in inc.get("agent_path", []) else [])
+        self.store.add_handoff(iid, "SRE", "RCA", {"summary": f"Remediation ineffective for '{kind}' ({detail}). "
+                                                   "Requesting root-cause analysis and a proposal."})
+        self.store.update_incident(iid, status="escalated_rca", payload_patch={
+            "agent_path": path, "remediation_ineffective": True, "recovery": recovery, "escalated_at": now,
+            "resolution": f"Applied remediation did not recover the SLO ({detail})"})
+        with self._lock:
+            self._failed_validations = [t for t in self._failed_validations if now - t < 300.0] + [now]
+            if len(self._failed_validations) >= self.circuit_after_failures and not self.runtime.circuit_open:
+                self.runtime.open_circuit(now)
+                self._circuit_incident = iid
+                self._audit(iid, "open_circuit_breaker",
+                            f"{len(self._failed_validations)} failed recovery validations within 5 min", {})
+        return {"incident_id": iid, "status": "escalated_rca", "escalated": True, "verified": True}
 
     # ---------------- per-request guard ----------------
     def circuit_breaker_check(self, in_flight: int = 0) -> tuple[bool, str]:
@@ -127,11 +218,12 @@ class SREAgent:
             if in_flight >= self.load_threshold:
                 if rt.max_hops > 1:
                     self._throttled_from = rt.max_hops
+                    self._throttled_at = self.clock()
                     rt.set_max_hops(1)
                     self._audit(self._circuit_incident, "throttle_max_hops",
                                 f"in_flight={in_flight} >= {self.load_threshold}",
                                 {"from": self._throttled_from, "to": 1})
-            elif self._throttled_from is not None:
+            elif self._throttled_from is not None and self.clock() - self._throttled_at >= self.min_dwell_s:
                 rt.set_max_hops(self._throttled_from)
                 self._audit(self._circuit_incident, "restore_max_hops", "load cleared",
                             {"to": self._throttled_from})

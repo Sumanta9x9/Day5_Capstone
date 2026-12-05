@@ -116,8 +116,14 @@ class ObservabilityAgent:
         return self._metrics(self.store.recent_traces(window or settings.sre_window))
 
     # ---------------- thresholds ----------------
+    ACTIVE = ("open", "mitigating", "escalated_rca")
+
     def _last_incident_ts(self, kind: str) -> float:
-        return max((i["ts"] for i in self.store.list_incidents(500) if i["kind"] == kind), default=0.0)
+        return max((max(i["ts"], i.get("last_seen", 0.0)) for i in self.store.list_incidents(500) if i["kind"] == kind),
+                   default=0.0)
+
+    def _active_incident(self, kind: str) -> dict | None:
+        return next((i for i in self.store.list_incidents(500) if i["kind"] == kind and i["status"] in self.ACTIVE), None)
 
     def check_thresholds(self, window: int | None = None) -> list[dict]:
         """Evaluate each kind over traces newer than that kind's last incident (no duplicate storms)."""
@@ -163,6 +169,11 @@ class ObservabilityAgent:
 
         breaches = []
         for kind, (ev, sev, summary, _d) in kinds.items():
+            active = self._active_incident(kind)
+            if active:  # one open incident per kind: record the recurrence instead of opening another
+                self.store.update_incident(active["id"], payload_patch={
+                    "occurrences": int(active.get("occurrences", 1)) + 1, "last_seen": time.time(), "last_summary": summary})
+                continue
             metrics = self._metrics(ev)
             evidence = {"trace_ids": [t["trace_id"] for t in ev[:10]], "metrics": metrics}
             inject_ids = sorted({t["inject_id"] for t in ev if t.get("inject_id")})

@@ -123,6 +123,9 @@ def test_circuit_breaker_half_open_and_throttle(env):
     assert sre.circuit_breaker_check(in_flight=20)[0]
     assert rt.max_hops == 1
     sre.circuit_breaker_check(in_flight=0)
+    assert rt.max_hops == 1  # hysteresis: held for the minimum dwell time
+    clock["t"] += 11
+    sre.circuit_breaker_check(in_flight=0)
     assert rt.max_hops == 3
     rt.open_circuit(clock["t"])
     assert sre.circuit_breaker_check() == (False, "circuit_open_serve_cache")

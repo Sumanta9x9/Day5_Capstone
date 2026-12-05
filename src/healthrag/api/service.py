@@ -63,7 +63,13 @@ class Service:
         threading.Thread(target=work, daemon=True).start()
 
     def scan(self) -> list[dict]:
-        return [self.process_incident(b["incident_id"]) for b in self.obs.check_thresholds()]
+        out = []
+        for r in self.sre.validate_pending():  # SRE re-measures the SLO for mitigating incidents
+            if r.get("escalated"):
+                self.rca.investigate(self.telemetry.get_incident(r["incident_id"]))
+            out.append(r)
+        out += [self.process_incident(b["incident_id"]) for b in self.obs.check_thresholds()]
+        return out
 
     # --------------------------------------------------------------------- query
     def query(self, query: str, tenant: str, max_hops: int | None, t_arrival: float | None = None) -> tuple[int, dict]:
