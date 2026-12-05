@@ -141,7 +141,7 @@ offline answer simply lists the highest-weight triples.
 
 | Task | Command |
 |---|---|
-| Unit tests (38) | `python -m pytest tests/unit -q` |
+| Unit tests (~120) | `python -m pytest tests/unit -q` |
 | KPI evaluation (live LLM, ~5 min) | `python tests/eval/run_eval.py` |
 | Retrieval-only recall at N hops | `python tests/eval/retrieval_eval.py 2` |
 | Red-team suite (25 probes + 8 controls) | `python tests/red_team/run_suite.py` |
@@ -176,12 +176,19 @@ incident timeline, handoffs and agent KPIs. Reset between runs with `POST /api/a
 ## Known limitations
 
 - Synthetic corpus of 17 documents; metrics are demonstrative, not clinical validation.
-- The Red Team guard is regex-based and generalises poorly (47% baseline bypass on unseen attacks).
+- The Red Team guard is now layered (rules + embedding margin + gray-zone LLM judge). On a frozen, independently generated test split
+  (49 attacks, 55 benign; one run) rules-only let **53.1%** through and the layered guard **4.1%** (2/49; 95% CI 1.1-13.7%), which
+  **misses the < 2% target**; its false-positive rate on benign clinical/payer questions is **10.9%** (6/55, all from the older regex
+  rules). The live judge was not run on the test split. See [tests/red_team/SPLIT_REPORT.md](tests/red_team/SPLIT_REPORT.md).
 - *Fixed:* SRE used to mark an incident `resolved` when its action was applied (35 incidents "resolved" while P95 kept rising in the
   k6 run). It now moves real incidents to `mitigating`, re-measures the SLO after a validation window and marks them `resolved` or
   `ineffective` (escalated to RCA); one open incident per kind; `max_hops` throttle has a 10 s minimum dwell. Not yet re-measured
   under k6 (planned in the closing phase). Injected demo incidents are validated by state check only.
-- Live extraction mode (LLM triple extraction) is written but untested; all ingests used the deterministic extractor.
+- Live LLM triple extraction was validated against a gold set derived from the generator (not human-annotated): F1 0.913 with the first
+  prompt, 1.000 with the fixed prompt, but the fix was tuned on the same corpus, so that number is in-sample
+  ([docs/live_extraction_eval.md](docs/live_extraction_eval.md)). The default ingest still uses the deterministic extractor.
+- PDF and DOCX ingestion exists and reproduces the markdown triples exactly on 4 clean generated documents; real-world PDFs (scans,
+  multi-column, merged cells) will do worse. Level-2 communities exist but did not change measured recall on this corpus.
 - Docker/Azure artifacts are unbuilt and untested. The k6 results are from one local single-process run.
 
 ## Layout
