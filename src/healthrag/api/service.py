@@ -47,6 +47,7 @@ class Service:
 
     def warmup(self) -> None:
         self.engine.emb.encode_query("warmup")
+        threading.Thread(target=gateway.warm, daemon=True, name="mcp-warm").start()
 
     # ----------------------------------------------------------------- incidents
     def _run_incident_graph(self, incident_id: str) -> dict:

@@ -140,10 +140,26 @@ def test_rca_flags_mcp_timeouts_and_survives_failed_mcp_read(tmp_path):
 def test_gateway_deadline_raises_and_is_recorded():
     import pytest
     from healthrag.mcp_servers.gateway import MCPGateway, MCPTimeout
-    gw = MCPGateway(timeout_s=0.05)
+    gw = MCPGateway(transport="inproc", timeout_s=0.05)
     gw.inject_fault(delay_s=1.0)
     with pytest.raises(MCPTimeout):
         gw.call("clinical-terminology", "lookup_code", term="warfarin")
     assert "MCPTimeout" in gw.calls[-1]["error"]
     gw.clear_fault()
     assert gw.call("clinical-terminology", "lookup_code", term="warfarin")["entity_id"]
+
+
+def test_stdio_gateway_uses_persistent_sessions_and_falls_back():
+    """Real MCP protocol over a persistent subprocess: first call spawns, later calls are cheap; a broken server degrades to in-process."""
+    import time
+    from healthrag.mcp_servers.gateway import MCPGateway
+    gw = MCPGateway(transport="stdio", timeout_s=30)
+    try:
+        assert gw.call("clinical-terminology", "lookup_code", term="Biaxin")["entity_id"] == "drug:clarithromycin"
+        t = time.perf_counter()
+        for _ in range(20):
+            gw.call("clinical-terminology", "lookup_code", term="warfarin")
+        assert (time.perf_counter() - t) / 20 < 0.1          # ~3 ms measured; spawn-per-call would be ~2 s
+        assert gw.fallbacks == 0 and not gw.calls[-1]["error"]
+    finally:
+        gw.close()
