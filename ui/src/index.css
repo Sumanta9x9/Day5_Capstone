@@ -1,0 +1,11 @@
+html, body, #root { height: 100%; margin: 0; }
+body { overflow: hidden; }
+* { box-sizing: border-box; }
+::selection { background: color-mix(in srgb, var(--colorBrandBackground) 28%, transparent); }
+:focus-visible { outline: 2px solid var(--colorStrokeFocus2); outline-offset: 2px; }
+.hgr-scroll { scrollbar-width: thin; scrollbar-color: var(--colorNeutralStroke1) transparent; }
+.hgr-num { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; } }
+.react-flow__edge.hgr-anim path { stroke-dasharray: 6 4; animation: hgr-dash 0.9s linear infinite; }
+@keyframes hgr-dash { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .react-flow__edge.hgr-anim path { animation: none; } }

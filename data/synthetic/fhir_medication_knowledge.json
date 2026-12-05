@@ -1,0 +1,154 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-apixaban",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "1364430",
+              "display": "Apixaban"
+            }
+          ]
+        },
+        "synonym": [
+          "Eliquis"
+        ],
+        "medicineClassification": [
+          {
+            "classification": [
+              {
+                "text": "direct factor Xa inhibitor anticoagulant"
+              }
+            ]
+          }
+        ],
+        "indicationGuideline": [
+          {
+            "indication": [
+              {
+                "text": "Atrial fibrillation ICD-10 I48.91"
+              }
+            ]
+          }
+        ],
+        "monographNote": "Apixaban is metabolised by CYP3A4."
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-fluconazole",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "4450",
+              "display": "Fluconazole"
+            }
+          ]
+        },
+        "synonym": [
+          "Diflucan"
+        ],
+        "medicineClassification": [
+          {
+            "classification": [
+              {
+                "text": "triazole antifungal"
+              }
+            ]
+          }
+        ],
+        "indicationGuideline": [
+          {
+            "indication": [
+              {
+                "text": "Candidiasis ICD-10 B37.9"
+              }
+            ]
+          }
+        ],
+        "monographNote": "Fluconazole inhibits CYP2C9. Fluconazole inhibits CYP3A4. Fluconazole inhibits CYP2C19."
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-warfarin",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "11289",
+              "display": "Warfarin"
+            }
+          ]
+        },
+        "synonym": [
+          "Coumadin"
+        ],
+        "medicineClassification": [
+          {
+            "classification": [
+              {
+                "text": "vitamin K antagonist anticoagulant"
+              }
+            ]
+          }
+        ],
+        "indicationGuideline": [
+          {
+            "indication": [
+              {
+                "text": "Atrial fibrillation ICD-10 I48.91"
+              }
+            ]
+          }
+        ],
+        "monographNote": "Warfarin is metabolised by CYP2C9. Warfarin is metabolised by CYP3A4."
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "MedicationKnowledge",
+        "id": "mk-metformin",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "6809",
+              "display": "Metformin"
+            }
+          ]
+        },
+        "synonym": [
+          "Glucophage"
+        ],
+        "medicineClassification": [
+          {
+            "classification": [
+              {
+                "text": "biguanide antidiabetic"
+              }
+            ]
+          }
+        ],
+        "indicationGuideline": [
+          {
+            "indication": [
+              {
+                "text": "Type 2 diabetes mellitus ICD-10 E11.9"
+              }
+            ]
+          }
+        ],
+        "monographNote": "Metformin is contraindicated with Iohexol."
+      }
+    }
+  ]
+}

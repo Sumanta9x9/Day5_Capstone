@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+ui/dist/
+data/blob/
+data/index/
+data/*.db
+.env
+*.log
+.pytest_cache/
+data/proposals.json
+data/runbook.json
+data/telemetry.db*
+data/graph.db*
+tests/load/k6_run.log

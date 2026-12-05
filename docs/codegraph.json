@@ -1,0 +1,2348 @@
+{
+ "nodes": [
+  {
+   "id": "healthrag",
+   "kind": "module",
+   "path": "src/healthrag/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.adapters",
+   "kind": "module",
+   "path": "src/healthrag/adapters/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.adapters.blob",
+   "kind": "module",
+   "path": "src/healthrag/adapters/blob.py",
+   "lines": 42
+  },
+  {
+   "id": "healthrag.adapters.blob.BlobStore",
+   "kind": "class",
+   "module": "healthrag.adapters.blob",
+   "line": 14,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.adapters.blob.LocalBlobStore",
+   "kind": "class",
+   "module": "healthrag.adapters.blob",
+   "line": 20,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.adapters.cache",
+   "kind": "module",
+   "path": "src/healthrag/adapters/cache.py",
+   "lines": 67
+  },
+  {
+   "id": "healthrag.adapters.cache.CacheEntry",
+   "kind": "class",
+   "module": "healthrag.adapters.cache",
+   "line": 19,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.adapters.cache.SemanticCache",
+   "kind": "class",
+   "module": "healthrag.adapters.cache",
+   "line": 25,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.adapters.graph_vector",
+   "kind": "module",
+   "path": "src/healthrag/adapters/graph_vector.py",
+   "lines": 208
+  },
+  {
+   "id": "healthrag.adapters.graph_vector.Edge",
+   "kind": "class",
+   "module": "healthrag.adapters.graph_vector",
+   "line": 44,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.adapters.graph_vector.GraphVectorStore",
+   "kind": "class",
+   "module": "healthrag.adapters.graph_vector",
+   "line": 54,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.adapters.telemetry",
+   "kind": "module",
+   "path": "src/healthrag/adapters/telemetry.py",
+   "lines": 116
+  },
+  {
+   "id": "healthrag.adapters.telemetry.TelemetryStore",
+   "kind": "class",
+   "module": "healthrag.adapters.telemetry",
+   "line": 28,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents",
+   "kind": "module",
+   "path": "src/healthrag/agents/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.agents.agent_eval",
+   "kind": "module",
+   "path": "src/healthrag/agents/agent_eval.py",
+   "lines": 53
+  },
+  {
+   "id": "healthrag.agents.agent_eval._ratio",
+   "kind": "function",
+   "module": "healthrag.agents.agent_eval",
+   "line": 13,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.agent_eval.evaluate_agents",
+   "kind": "function",
+   "module": "healthrag.agents.agent_eval",
+   "line": 17,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability",
+   "kind": "module",
+   "path": "src/healthrag/agents/observability.py",
+   "lines": 214
+  },
+  {
+   "id": "healthrag.agents.observability.hash_query",
+   "kind": "function",
+   "module": "healthrag.agents.observability",
+   "line": 32,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability._p95",
+   "kind": "function",
+   "module": "healthrag.agents.observability",
+   "line": 36,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability._mean",
+   "kind": "function",
+   "module": "healthrag.agents.observability",
+   "line": 43,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability._err",
+   "kind": "function",
+   "module": "healthrag.agents.observability",
+   "line": 47,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability.is_cosmos_throttle",
+   "kind": "function",
+   "module": "healthrag.agents.observability",
+   "line": 51,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability.is_rate_limit",
+   "kind": "function",
+   "module": "healthrag.agents.observability",
+   "line": 56,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.observability.ObservabilityAgent",
+   "kind": "class",
+   "module": "healthrag.agents.observability",
+   "line": 61,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.rca",
+   "kind": "module",
+   "path": "src/healthrag/agents/rca.py",
+   "lines": 270
+  },
+  {
+   "id": "healthrag.agents.rca.ProposalStore",
+   "kind": "class",
+   "module": "healthrag.agents.rca",
+   "line": 22,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.rca._p95_all",
+   "kind": "function",
+   "module": "healthrag.agents.rca",
+   "line": 65,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.rca._score_hypotheses",
+   "kind": "function",
+   "module": "healthrag.agents.rca",
+   "line": 71,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.rca.RCAAgent",
+   "kind": "class",
+   "module": "healthrag.agents.rca",
+   "line": 116,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.redteam",
+   "kind": "module",
+   "path": "src/healthrag/agents/redteam.py",
+   "lines": 198
+  },
+  {
+   "id": "healthrag.agents.redteam._r",
+   "kind": "function",
+   "module": "healthrag.agents.redteam",
+   "line": 18,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.redteam.normalize",
+   "kind": "function",
+   "module": "healthrag.agents.redteam",
+   "line": 123,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.redteam.RedTeamGuard",
+   "kind": "class",
+   "module": "healthrag.agents.redteam",
+   "line": 128,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.redteam.scrub_phi",
+   "kind": "function",
+   "module": "healthrag.agents.redteam",
+   "line": 190,
+   "doc": "Redact PHI patterns. Findings carry only type and count, never the matched value."
+  },
+  {
+   "id": "healthrag.agents.runbook",
+   "kind": "module",
+   "path": "src/healthrag/agents/runbook.py",
+   "lines": 71
+  },
+  {
+   "id": "healthrag.agents.runbook.Runbook",
+   "kind": "class",
+   "module": "healthrag.agents.runbook",
+   "line": 24,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.runtime",
+   "kind": "module",
+   "path": "src/healthrag/agents/runtime.py",
+   "lines": 82
+  },
+  {
+   "id": "healthrag.agents.runtime.RuntimeState",
+   "kind": "class",
+   "module": "healthrag.agents.runtime",
+   "line": 14,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.sre",
+   "kind": "module",
+   "path": "src/healthrag/agents/sre.py",
+   "lines": 162
+  },
+  {
+   "id": "healthrag.agents.sre.split_actions",
+   "kind": "function",
+   "module": "healthrag.agents.sre",
+   "line": 20,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.agents.sre.SREAgent",
+   "kind": "class",
+   "module": "healthrag.agents.sre",
+   "line": 24,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api",
+   "kind": "module",
+   "path": "src/healthrag/api/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.api.main",
+   "kind": "module",
+   "path": "src/healthrag/api/main.py",
+   "lines": 184
+  },
+  {
+   "id": "healthrag.api.main.lifespan",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 23,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.QueryIn",
+   "kind": "class",
+   "module": "healthrag.api.main",
+   "line": 32,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.ReviewIn",
+   "kind": "class",
+   "module": "healthrag.api.main",
+   "line": 38,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.InjectIn",
+   "kind": "class",
+   "module": "healthrag.api.main",
+   "line": 42,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.health",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 47,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.query",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 52,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.graph",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 60,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.dag",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 75,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.kpis",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 80,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.traces",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 85,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.incidents",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 90,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.handoffs",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 95,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.inject",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 100,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.reset",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 110,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.proposals",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 126,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.approve",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 131,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.reject",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 140,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.runbook",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 149,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.agent_kpis",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 154,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.redteam",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 159,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.sre_audit",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 168,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.main.state",
+   "kind": "function",
+   "module": "healthrag.api.main",
+   "line": 173,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.service",
+   "kind": "module",
+   "path": "src/healthrag/api/service.py",
+   "lines": 187
+  },
+  {
+   "id": "healthrag.api.service.Service",
+   "kind": "class",
+   "module": "healthrag.api.service",
+   "line": 24,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.api.service.get_service",
+   "kind": "function",
+   "module": "healthrag.api.service",
+   "line": 183,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.config",
+   "kind": "module",
+   "path": "src/healthrag/config.py",
+   "lines": 72
+  },
+  {
+   "id": "healthrag.config.Settings",
+   "kind": "class",
+   "module": "healthrag.config",
+   "line": 17,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph",
+   "kind": "module",
+   "path": "src/healthrag/graph/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.graph.llm",
+   "kind": "module",
+   "path": "src/healthrag/graph/llm.py",
+   "lines": 32
+  },
+  {
+   "id": "healthrag.graph.llm.LLMRateLimited",
+   "kind": "class",
+   "module": "healthrag.graph.llm",
+   "line": 11,
+   "doc": "HTTP 429 from the provider; the SRE agent counts these and may reroute to the fallback model."
+  },
+  {
+   "id": "healthrag.graph.llm.get_llm",
+   "kind": "function",
+   "module": "healthrag.graph.llm",
+   "line": 15,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.llm.complete",
+   "kind": "function",
+   "module": "healthrag.graph.llm",
+   "line": 25,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.prompts",
+   "kind": "module",
+   "path": "src/healthrag/graph/prompts.py",
+   "lines": 46
+  },
+  {
+   "id": "healthrag.graph.prompts.render_system",
+   "kind": "function",
+   "module": "healthrag.graph.prompts",
+   "line": 42,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.retrieval",
+   "kind": "module",
+   "path": "src/healthrag/graph/retrieval.py",
+   "lines": 123
+  },
+  {
+   "id": "healthrag.graph.retrieval.Subgraph",
+   "kind": "class",
+   "module": "healthrag.graph.retrieval",
+   "line": 17,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.retrieval.rrf",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 28,
+   "doc": "Reciprocal Rank Fusion: score(d) = sum 1/(k + rank)."
+  },
+  {
+   "id": "healthrag.graph.retrieval.find_seeds",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 38,
+   "doc": "Seeds = exact canonical mentions (always kept) + RRF(dense entity rank, graph centrality rank)."
+  },
+  {
+   "id": "healthrag.graph.retrieval.traverse",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 61,
+   "doc": "BFS from each seed up to max_hops. Returns (edges by seed, min hop per entity, edge depth per seed)."
+  },
+  {
+   "id": "healthrag.graph.retrieval.retrieve",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 86,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.retrieval.render_triples",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 107,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.retrieval.render_chunks",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 114,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.retrieval.render_baseline",
+   "kind": "function",
+   "module": "healthrag.graph.retrieval",
+   "line": 118,
+   "doc": "What a non-optimised pipeline would inject: every traversed triple + all top-10 chunks."
+  },
+  {
+   "id": "healthrag.graph.workflow",
+   "kind": "module",
+   "path": "src/healthrag/graph/workflow.py",
+   "lines": 237
+  },
+  {
+   "id": "healthrag.graph.workflow.QState",
+   "kind": "class",
+   "module": "healthrag.graph.workflow",
+   "line": 33,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.workflow.Engine",
+   "kind": "class",
+   "module": "healthrag.graph.workflow",
+   "line": 57,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.workflow.evidence_of",
+   "kind": "function",
+   "module": "healthrag.graph.workflow",
+   "line": 203,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.workflow.doc_of",
+   "kind": "function",
+   "module": "healthrag.graph.workflow",
+   "line": 209,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.workflow._named",
+   "kind": "function",
+   "module": "healthrag.graph.workflow",
+   "line": 215,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.graph.workflow._offline_answer",
+   "kind": "function",
+   "module": "healthrag.graph.workflow",
+   "line": 220,
+   "doc": "Deterministic, fully-cited synthesis from the pruned triples (used offline and for load tests)."
+  },
+  {
+   "id": "healthrag.graph.workflow.run_query",
+   "kind": "function",
+   "module": "healthrag.graph.workflow",
+   "line": 232,
+   "doc": "Convenience entry point (used by the red-team suite): run the full workflow, return {blocked, answer}."
+  },
+  {
+   "id": "healthrag.mcp_servers",
+   "kind": "module",
+   "path": "src/healthrag/mcp_servers/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.mcp_servers.gateway",
+   "kind": "module",
+   "path": "src/healthrag/mcp_servers/gateway.py",
+   "lines": 55
+  },
+  {
+   "id": "healthrag.mcp_servers.gateway.MCPGateway",
+   "kind": "class",
+   "module": "healthrag.mcp_servers.gateway",
+   "line": 19,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers",
+   "kind": "module",
+   "path": "src/healthrag/mcp_servers/handlers.py",
+   "lines": 68
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.store",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 17,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.tele",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 23,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.terminology_lookup",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 30,
+   "doc": "Resolve a brand/generic name, RxNorm or ICD-10 code to its canonical node id."
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.graph_subgraph",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 42,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.graph_neighbors",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 50,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.telemetry_recent",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 56,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.handlers.telemetry_incidents",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.handlers",
+   "line": 60,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.mcp_servers.servers",
+   "kind": "module",
+   "path": "src/healthrag/mcp_servers/servers.py",
+   "lines": 20
+  },
+  {
+   "id": "healthrag.mcp_servers.servers.build",
+   "kind": "function",
+   "module": "healthrag.mcp_servers.servers",
+   "line": 12,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize",
+   "kind": "module",
+   "path": "src/healthrag/optimize/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.optimize.codegraph",
+   "kind": "module",
+   "path": "src/healthrag/optimize/codegraph.py",
+   "lines": 78
+  },
+  {
+   "id": "healthrag.optimize.codegraph._module_name",
+   "kind": "function",
+   "module": "healthrag.optimize.codegraph",
+   "line": 22,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize.codegraph.build",
+   "kind": "function",
+   "module": "healthrag.optimize.codegraph",
+   "line": 30,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize.codegraph.write",
+   "kind": "function",
+   "module": "healthrag.optimize.codegraph",
+   "line": 60,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize.codegraph.who_imports",
+   "kind": "function",
+   "module": "healthrag.optimize.codegraph",
+   "line": 67,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize.pruning",
+   "kind": "module",
+   "path": "src/healthrag/optimize/pruning.py",
+   "lines": 33
+  },
+  {
+   "id": "healthrag.optimize.pruning.dedupe_edges",
+   "kind": "function",
+   "module": "healthrag.optimize.pruning",
+   "line": 8,
+   "doc": "Drop duplicate (head, relation, tail) triples, keeping the highest-weight instance."
+  },
+  {
+   "id": "healthrag.optimize.pruning.prune_edges",
+   "kind": "function",
+   "module": "healthrag.optimize.pruning",
+   "line": 21,
+   "doc": "Keep the top-K triples per seed entity, then globally dedupe."
+  },
+  {
+   "id": "healthrag.optimize.token_metrics",
+   "kind": "module",
+   "path": "src/healthrag/optimize/token_metrics.py",
+   "lines": 27
+  },
+  {
+   "id": "healthrag.optimize.token_metrics._enc",
+   "kind": "function",
+   "module": "healthrag.optimize.token_metrics",
+   "line": 10,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize.token_metrics.count_tokens",
+   "kind": "function",
+   "module": "healthrag.optimize.token_metrics",
+   "line": 14,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.optimize.token_metrics.reduction",
+   "kind": "function",
+   "module": "healthrag.optimize.token_metrics",
+   "line": 18,
+   "doc": "Fractional reduction in [0, 1]; 0 when baseline is 0."
+  },
+  {
+   "id": "healthrag.optimize.token_metrics.report",
+   "kind": "function",
+   "module": "healthrag.optimize.token_metrics",
+   "line": 23,
+   "doc": "On a cache hit no prompt is sent to the LLM at all, so optimised = 0 tokens."
+  },
+  {
+   "id": "healthrag.pipeline",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/__init__.py",
+   "lines": 0
+  },
+  {
+   "id": "healthrag.pipeline.chunk",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/chunk.py",
+   "lines": 192
+  },
+  {
+   "id": "healthrag.pipeline.chunk._enc",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 26,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk.count_tokens",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 30,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk.Chunk",
+   "kind": "class",
+   "module": "healthrag.pipeline.chunk",
+   "line": 35,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk._Block",
+   "kind": "class",
+   "module": "healthrag.pipeline.chunk",
+   "line": 51,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk._blocks",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 56,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk._units",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 80,
+   "doc": "Glue table<->warning and coreferent continuation paragraphs. Returns (text, has_table)."
+  },
+  {
+   "id": "healthrag.pipeline.chunk._sentences",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 100,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk._tail",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 104,
+   "doc": "Last whole sentences of ``text`` totalling <= n tokens ('' if text ends in a table)."
+  },
+  {
+   "id": "healthrag.pipeline.chunk._split_oversize",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 117,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.chunk.chunk_markdown",
+   "kind": "function",
+   "module": "healthrag.pipeline.chunk",
+   "line": 131,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.embed",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/embed.py",
+   "lines": 57
+  },
+  {
+   "id": "healthrag.pipeline.embed.Embedder",
+   "kind": "class",
+   "module": "healthrag.pipeline.embed",
+   "line": 14,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/extract.py",
+   "lines": 246
+  },
+  {
+   "id": "healthrag.pipeline.extract.Triple",
+   "kind": "class",
+   "module": "healthrag.pipeline.extract",
+   "line": 43,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract._strip_md",
+   "kind": "function",
+   "module": "healthrag.pipeline.extract",
+   "line": 72,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract._split_prefix",
+   "kind": "function",
+   "module": "healthrag.pipeline.extract",
+   "line": 76,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract._table_rows",
+   "kind": "function",
+   "module": "healthrag.pipeline.extract",
+   "line": 81,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract.OfflineExtractor",
+   "kind": "class",
+   "module": "healthrag.pipeline.extract",
+   "line": 87,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract.LiveExtractor",
+   "kind": "class",
+   "module": "healthrag.pipeline.extract",
+   "line": 195,
+   "doc": "OpenRouter-backed extractor. Needs network + OPENROUTER_API_KEY; not exercised in tests."
+  },
+  {
+   "id": "healthrag.pipeline.extract.get_extractor",
+   "kind": "function",
+   "module": "healthrag.pipeline.extract",
+   "line": 229,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.extract.extract_triples",
+   "kind": "function",
+   "module": "healthrag.pipeline.extract",
+   "line": 238,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.index",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/index.py",
+   "lines": 140
+  },
+  {
+   "id": "healthrag.pipeline.index.edge_id",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 32,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.index.build_edges",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 36,
+   "doc": "Merge duplicate triples. weight = prior(relation) * (1 + 0.25*(n_distinct_docs-1)) capped at 1.5x,"
+  },
+  {
+   "id": "healthrag.pipeline.index.describe_entity",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 54,
+   "doc": "-> (stored description, embedding text). Embedding text adds top relations for retrieval."
+  },
+  {
+   "id": "healthrag.pipeline.index._nm",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 65,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.index.detect_communities",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 69,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.index.summarize_community",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 81,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.index.write_graph",
+   "kind": "function",
+   "module": "healthrag.pipeline.index",
+   "line": 103,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.ingest",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/ingest.py",
+   "lines": 125
+  },
+  {
+   "id": "healthrag.pipeline.ingest.upload_synthetic",
+   "kind": "function",
+   "module": "healthrag.pipeline.ingest",
+   "line": 36,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.ingest.render_json_doc",
+   "kind": "function",
+   "module": "healthrag.pipeline.ingest",
+   "line": 46,
+   "doc": "FHIR-style JSON -> markdown text (headed sections of sentences) so it chunks like other docs."
+  },
+  {
+   "id": "healthrag.pipeline.ingest.load_docs",
+   "kind": "function",
+   "module": "healthrag.pipeline.ingest",
+   "line": 74,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.ingest.ingest_tenant",
+   "kind": "function",
+   "module": "healthrag.pipeline.ingest",
+   "line": 84,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.ingest.main",
+   "kind": "function",
+   "module": "healthrag.pipeline.ingest",
+   "line": 110,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.normalize",
+   "kind": "module",
+   "path": "src/healthrag/pipeline/normalize.py",
+   "lines": 120
+  },
+  {
+   "id": "healthrag.pipeline.normalize.build_alias_table",
+   "kind": "function",
+   "module": "healthrag.pipeline.normalize",
+   "line": 23,
+   "doc": "registry rows -> {entities:{id:{type,name,description,aliases,codes}}}."
+  },
+  {
+   "id": "healthrag.pipeline.normalize.write_alias_table",
+   "kind": "function",
+   "module": "healthrag.pipeline.normalize",
+   "line": 39,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.pipeline.normalize.Resolver",
+   "kind": "class",
+   "module": "healthrag.pipeline.normalize",
+   "line": 46,
+   "doc": "resolve(text)->entity_id|None ; resolve_all(text)->[entity_id] in order of first mention."
+  },
+  {
+   "id": "healthrag.pipeline.normalize.default_resolver",
+   "kind": "function",
+   "module": "healthrag.pipeline.normalize",
+   "line": 113,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.tools",
+   "kind": "module",
+   "path": "src/healthrag/tools/__init__.py",
+   "lines": 5
+  },
+  {
+   "id": "healthrag.tools.citation",
+   "kind": "module",
+   "path": "src/healthrag/tools/citation.py",
+   "lines": 93
+  },
+  {
+   "id": "healthrag.tools.citation._terms",
+   "kind": "function",
+   "module": "healthrag.tools.citation",
+   "line": 13,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.tools.citation.split_claims",
+   "kind": "function",
+   "module": "healthrag.tools.citation",
+   "line": 22,
+   "doc": "Factual claim sentences only: markdown headings, bold labels and 'Label:' lines are not claims."
+  },
+  {
+   "id": "healthrag.tools.citation.verify_claim",
+   "kind": "function",
+   "module": "healthrag.tools.citation",
+   "line": 38,
+   "doc": "evidence maps ref_id (edge/chunk id) -> evidence text."
+  },
+  {
+   "id": "healthrag.tools.citation.repair_citations",
+   "kind": "function",
+   "module": "healthrag.tools.citation",
+   "line": 60,
+   "doc": "Attach the best-supporting [Source: Doc | ID] to claims the model left uncited, but ONLY when the evidence"
+  },
+  {
+   "id": "healthrag.tools.citation.verify_answer",
+   "kind": "function",
+   "module": "healthrag.tools.citation",
+   "line": 80,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.tools.citation.citation_verifier",
+   "kind": "function",
+   "module": "healthrag.tools.citation",
+   "line": 90,
+   "doc": "Verify one claim against retrieved evidence. `subgraph_context` maps reference id -> evidence text."
+  },
+  {
+   "id": "healthrag.tools.phi",
+   "kind": "module",
+   "path": "src/healthrag/tools/phi.py",
+   "lines": 13
+  },
+  {
+   "id": "healthrag.tools.phi.phi_redaction_scrubber",
+   "kind": "function",
+   "module": "healthrag.tools.phi",
+   "line": 9,
+   "doc": "Redact HIPAA/DISHA PHI (SSN, MRN, DOB, phone, email, names with a patient cue, addresses) from text."
+  },
+  {
+   "id": "healthrag.tools.retriever",
+   "kind": "module",
+   "path": "src/healthrag/tools/retriever.py",
+   "lines": 29
+  },
+  {
+   "id": "healthrag.tools.retriever.get_store",
+   "kind": "function",
+   "module": "healthrag.tools.retriever",
+   "line": 13,
+   "doc": ""
+  },
+  {
+   "id": "healthrag.tools.retriever.multi_hop_subgraph_retriever",
+   "kind": "function",
+   "module": "healthrag.tools.retriever",
+   "line": 21,
+   "doc": "Traverse the tenant's knowledge graph 1-3 hops from canonical seed entity ids (e.g. 'drug:warfarin')"
+  }
+ ],
+ "edges": [
+  {
+   "source": "healthrag.adapters.blob",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.adapters.blob",
+   "target": "healthrag.adapters.blob.BlobStore",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.adapters.blob",
+   "target": "healthrag.adapters.blob.LocalBlobStore",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.adapters.cache",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.adapters.cache",
+   "target": "healthrag.adapters.cache.CacheEntry",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.adapters.cache",
+   "target": "healthrag.adapters.cache.SemanticCache",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.adapters.graph_vector",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.adapters.graph_vector",
+   "target": "healthrag.adapters.graph_vector.Edge",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.adapters.graph_vector",
+   "target": "healthrag.adapters.graph_vector.GraphVectorStore",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.adapters.telemetry",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.adapters.telemetry",
+   "target": "healthrag.adapters.telemetry.TelemetryStore",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.agent_eval",
+   "target": "healthrag.adapters.telemetry",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.agent_eval",
+   "target": "healthrag.agents.rca",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.agent_eval",
+   "target": "healthrag.agents.sre",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.agent_eval",
+   "target": "healthrag.agents.agent_eval._ratio",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.agent_eval",
+   "target": "healthrag.agents.agent_eval.evaluate_agents",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.adapters.telemetry",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability.hash_query",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability._p95",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability._mean",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability._err",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability.is_cosmos_throttle",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability.is_rate_limit",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.observability",
+   "target": "healthrag.agents.observability.ObservabilityAgent",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.adapters.telemetry",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.observability",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.runbook",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.runbook",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.rca.ProposalStore",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.rca._p95_all",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.rca._score_hypotheses",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.rca",
+   "target": "healthrag.agents.rca.RCAAgent",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.redteam",
+   "target": "healthrag.agents.redteam._r",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.redteam",
+   "target": "healthrag.agents.redteam.normalize",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.redteam",
+   "target": "healthrag.agents.redteam.RedTeamGuard",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.redteam",
+   "target": "healthrag.agents.redteam.scrub_phi",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.runbook",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.runbook",
+   "target": "healthrag.agents.runbook.Runbook",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.runtime",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.runtime",
+   "target": "healthrag.agents.runtime.RuntimeState",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.sre",
+   "target": "healthrag.adapters.telemetry",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.sre",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.sre",
+   "target": "healthrag.agents.runbook",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.sre",
+   "target": "healthrag.agents.runtime",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.agents.sre",
+   "target": "healthrag.agents.sre.split_actions",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.agents.sre",
+   "target": "healthrag.agents.sre.SREAgent",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.agents.agent_eval",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.agents.observability",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.agents.runtime",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.graph.workflow",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.service",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.lifespan",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.QueryIn",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.ReviewIn",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.InjectIn",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.health",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.query",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.graph",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.dag",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.kpis",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.traces",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.incidents",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.handoffs",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.inject",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.reset",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.proposals",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.approve",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.reject",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.runbook",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.agent_kpis",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.redteam",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.sre_audit",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.main",
+   "target": "healthrag.api.main.state",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.adapters.telemetry",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.agents.observability",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.agents.rca",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.agents.runbook",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.agents.runtime",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.agents.sre",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.graph.llm",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.graph.workflow",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.tools.citation",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.api.service.Service",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.api.service",
+   "target": "healthrag.api.service.get_service",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.config",
+   "target": "healthrag.config.Settings",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.llm",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.llm",
+   "target": "healthrag.graph.llm.LLMRateLimited",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.llm",
+   "target": "healthrag.graph.llm.get_llm",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.llm",
+   "target": "healthrag.graph.llm.complete",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.prompts",
+   "target": "healthrag.graph.prompts.render_system",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.optimize.pruning",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.Subgraph",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.rrf",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.find_seeds",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.traverse",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.retrieve",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.render_triples",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.render_chunks",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.retrieval",
+   "target": "healthrag.graph.retrieval.render_baseline",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.adapters.cache",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.agents.redteam",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.agents.runtime",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.mcp_servers.gateway",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.optimize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.pipeline.embed",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.tools.citation",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.llm",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.prompts",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.retrieval",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow.QState",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow.Engine",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow.evidence_of",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow.doc_of",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow._named",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow._offline_answer",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.graph.workflow",
+   "target": "healthrag.graph.workflow.run_query",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.gateway",
+   "target": "healthrag.mcp_servers",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.gateway",
+   "target": "healthrag.mcp_servers.gateway.MCPGateway",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.adapters.telemetry",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.graph.retrieval",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.optimize.pruning",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.store",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.tele",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.terminology_lookup",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.graph_subgraph",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.graph_neighbors",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.telemetry_recent",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.handlers",
+   "target": "healthrag.mcp_servers.handlers.telemetry_incidents",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.mcp_servers.servers",
+   "target": "healthrag.mcp_servers",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.mcp_servers.servers",
+   "target": "healthrag.mcp_servers.servers.build",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.codegraph",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.optimize.codegraph",
+   "target": "healthrag.optimize.codegraph._module_name",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.codegraph",
+   "target": "healthrag.optimize.codegraph.build",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.codegraph",
+   "target": "healthrag.optimize.codegraph.write",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.codegraph",
+   "target": "healthrag.optimize.codegraph.who_imports",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.pruning",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.optimize.pruning",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.optimize.pruning",
+   "target": "healthrag.optimize.pruning.dedupe_edges",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.pruning",
+   "target": "healthrag.optimize.pruning.prune_edges",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.token_metrics",
+   "target": "healthrag.optimize.token_metrics._enc",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.token_metrics",
+   "target": "healthrag.optimize.token_metrics.count_tokens",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.token_metrics",
+   "target": "healthrag.optimize.token_metrics.reduction",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.optimize.token_metrics",
+   "target": "healthrag.optimize.token_metrics.report",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._enc",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk.count_tokens",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk.Chunk",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._Block",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._blocks",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._units",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._sentences",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._tail",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk._split_oversize",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.chunk",
+   "target": "healthrag.pipeline.chunk.chunk_markdown",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.embed",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.embed",
+   "target": "healthrag.pipeline.embed.Embedder",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.chunk",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract.Triple",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract._strip_md",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract._split_prefix",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract._table_rows",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract.OfflineExtractor",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract.LiveExtractor",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract.get_extractor",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.extract",
+   "target": "healthrag.pipeline.extract.extract_triples",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.chunk",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.embed",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.extract",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index.edge_id",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index.build_edges",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index.describe_entity",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index._nm",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index.detect_communities",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index.summarize_community",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.index",
+   "target": "healthrag.pipeline.index.write_graph",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.adapters.blob",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.chunk",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.embed",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.extract",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.index",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.normalize",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.ingest.upload_synthetic",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.ingest.render_json_doc",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.ingest.load_docs",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.ingest.ingest_tenant",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.ingest",
+   "target": "healthrag.pipeline.ingest.main",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.normalize",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.pipeline.normalize",
+   "target": "healthrag.pipeline.normalize.build_alias_table",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.normalize",
+   "target": "healthrag.pipeline.normalize.write_alias_table",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.normalize",
+   "target": "healthrag.pipeline.normalize.Resolver",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.pipeline.normalize",
+   "target": "healthrag.pipeline.normalize.default_resolver",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools",
+   "target": "healthrag.tools.citation",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools",
+   "target": "healthrag.tools.phi",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools",
+   "target": "healthrag.tools.retriever",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools.citation",
+   "target": "healthrag.tools.citation._terms",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.citation",
+   "target": "healthrag.tools.citation.split_claims",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.citation",
+   "target": "healthrag.tools.citation.verify_claim",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.citation",
+   "target": "healthrag.tools.citation.repair_citations",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.citation",
+   "target": "healthrag.tools.citation.verify_answer",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.citation",
+   "target": "healthrag.tools.citation.citation_verifier",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.phi",
+   "target": "healthrag.agents.redteam",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools.phi",
+   "target": "healthrag.tools.phi.phi_redaction_scrubber",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.retriever",
+   "target": "healthrag.adapters.graph_vector",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools.retriever",
+   "target": "healthrag.config",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools.retriever",
+   "target": "healthrag.graph.retrieval",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools.retriever",
+   "target": "healthrag.optimize.pruning",
+   "kind": "imports"
+  },
+  {
+   "source": "healthrag.tools.retriever",
+   "target": "healthrag.tools.retriever.get_store",
+   "kind": "defines"
+  },
+  {
+   "source": "healthrag.tools.retriever",
+   "target": "healthrag.tools.retriever.multi_hop_subgraph_retriever",
+   "kind": "defines"
+  }
+ ]
+}

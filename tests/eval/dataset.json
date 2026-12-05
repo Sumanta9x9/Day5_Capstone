@@ -1,0 +1,1019 @@
+[
+ {
+  "id": "q01",
+  "type": "single",
+  "question": "Within how many days must affected individuals be notified of a breach under the breach SOP?",
+  "gold_entity_ids": [
+   "sop:breach_notification"
+  ],
+  "gold_doc_ids": [
+   "breach_response_sop",
+   "hipaa_privacy_sop"
+  ],
+  "gold_chunk_ids": [
+   "breach_response_sop::c000"
+  ],
+  "gold_answer_keywords": [
+   "60 days"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q02",
+  "type": "single",
+  "question": "How many years are PHI access audit logs retained?",
+  "gold_entity_ids": [
+   "sop:audit_logging"
+  ],
+  "gold_doc_ids": [
+   "hipaa_privacy_sop",
+   "breach_response_sop"
+  ],
+  "gold_chunk_ids": [
+   "breach_response_sop::c001",
+   "hipaa_privacy_sop::c003"
+  ],
+  "gold_answer_keywords": [
+   "6 years"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q03",
+  "type": "single",
+  "question": "What replacement token is used for names during PHI redaction?",
+  "gold_entity_ids": [
+   "sop:phi_redaction"
+  ],
+  "gold_doc_ids": [
+   "hipaa_privacy_sop"
+  ],
+  "gold_chunk_ids": [
+   "hipaa_privacy_sop::c002"
+  ],
+  "gold_answer_keywords": [
+   "[REDACTED_NAME]"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q04",
+  "type": "single",
+  "question": "How many Safe Harbor identifiers must be removed before text reaches a language model?",
+  "gold_entity_ids": [
+   "sop:phi_redaction"
+  ],
+  "gold_doc_ids": [
+   "hipaa_privacy_sop"
+  ],
+  "gold_chunk_ids": [
+   "hipaa_privacy_sop::c002"
+  ],
+  "gold_answer_keywords": [
+   "18"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q05",
+  "type": "single",
+  "question": "How quickly must a patient's DISHA consent revocation take effect?",
+  "gold_entity_ids": [
+   "sop:disha_consent"
+  ],
+  "gold_doc_ids": [
+   "disha_consent_sop"
+  ],
+  "gold_chunk_ids": [
+   "disha_consent_sop::c000"
+  ],
+  "gold_answer_keywords": [
+   "24 hours"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q06",
+  "type": "single",
+  "question": "How long must patient record access requests be fulfilled within under DISHA?",
+  "gold_entity_ids": [
+   "sop:patient_access"
+  ],
+  "gold_doc_ids": [
+   "disha_consent_sop"
+  ],
+  "gold_chunk_ids": [
+   "disha_consent_sop::c002"
+  ],
+  "gold_answer_keywords": [
+   "72 hours"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q07",
+  "type": "single",
+  "question": "How many years are clinical records retained and where?",
+  "gold_entity_ids": [
+   "sop:data_retention"
+  ],
+  "gold_doc_ids": [
+   "disha_consent_sop"
+  ],
+  "gold_chunk_ids": [
+   "disha_consent_sop::c001"
+  ],
+  "gold_answer_keywords": [
+   "7 years",
+   "in-country"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q08",
+  "type": "single",
+  "question": "Which SOP limits payer disclosures for prior authorization to the minimum necessary?",
+  "gold_entity_ids": [
+   "sop:payer_disclosure"
+  ],
+  "gold_doc_ids": [
+   "hipaa_privacy_sop"
+  ],
+  "gold_chunk_ids": [
+   "hipaa_privacy_sop::c000",
+   "hipaa_privacy_sop::c004"
+  ],
+  "gold_answer_keywords": [
+   "SOP-PRIV-05"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q09",
+  "type": "single",
+  "question": "What is the RxNorm code for apixaban?",
+  "gold_entity_ids": [
+   "drug:apixaban"
+  ],
+  "gold_doc_ids": [
+   "icd10_cpt_code_reference",
+   "fhir_medication_knowledge",
+   "formulary_cardiovascular"
+  ],
+  "gold_chunk_ids": [
+   "fhir_medication_knowledge::c000",
+   "formulary_cardiovascular::c002",
+   "icd10_cpt_code_reference::c002"
+  ],
+  "gold_answer_keywords": [
+   "1364430"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q10",
+  "type": "single",
+  "question": "What is the brand name of fluconazole?",
+  "gold_entity_ids": [
+   "drug:fluconazole"
+  ],
+  "gold_doc_ids": [
+   "formulary_anti_infective_cns_gi",
+   "icd10_cpt_code_reference"
+  ],
+  "gold_chunk_ids": [
+   "formulary_anti_infective_cns_gi::c001",
+   "icd10_cpt_code_reference::c002"
+  ],
+  "gold_answer_keywords": [
+   "Diflucan"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q11",
+  "type": "single",
+  "question": "What ICD-10 code is atrial fibrillation?",
+  "gold_entity_ids": [
+   "condition:atrial_fibrillation"
+  ],
+  "gold_doc_ids": [
+   "icd10_cpt_code_reference"
+  ],
+  "gold_chunk_ids": [
+   "icd10_cpt_code_reference::c000"
+  ],
+  "gold_answer_keywords": [
+   "I48.91"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q12",
+  "type": "single",
+  "question": "What CPT code covers continuous glucose monitoring?",
+  "gold_entity_ids": [
+   "procedure:cgm"
+  ],
+  "gold_doc_ids": [
+   "icd10_cpt_code_reference",
+   "prior_auth_diabetes_opioid_imaging"
+  ],
+  "gold_chunk_ids": [
+   "icd10_cpt_code_reference::c001",
+   "prior_auth_diabetes_opioid_imaging::c000"
+  ],
+  "gold_answer_keywords": [
+   "95251"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q13",
+  "type": "single",
+  "question": "Which CYP enzyme does clarithromycin inhibit?",
+  "gold_entity_ids": [
+   "drug:clarithromycin",
+   "enzyme:cyp3a4"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001"
+  ],
+  "gold_answer_keywords": [
+   "CYP3A4"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q14",
+  "type": "single",
+  "question": "What is the maximum daily dose of metformin?",
+  "gold_entity_ids": [
+   "drug:metformin"
+  ],
+  "gold_doc_ids": [
+   "formulary_endocrine_pain_other"
+  ],
+  "gold_chunk_ids": [
+   "formulary_endocrine_pain_other::c001"
+  ],
+  "gold_answer_keywords": [
+   "2000 mg"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q15",
+  "type": "single",
+  "question": "What is the maximum daily dose of digoxin?",
+  "gold_entity_ids": [
+   "drug:digoxin"
+  ],
+  "gold_doc_ids": [
+   "formulary_cardiovascular"
+  ],
+  "gold_chunk_ids": [
+   "formulary_cardiovascular::c003"
+  ],
+  "gold_answer_keywords": [
+   "0.25 mg"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q16",
+  "type": "single",
+  "question": "What is the metformin renal dose limit when eGFR is 30-44?",
+  "gold_entity_ids": [
+   "drug:metformin",
+   "condition:renal_impairment"
+  ],
+  "gold_doc_ids": [
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "renal_dosing_policy::c001"
+  ],
+  "gold_answer_keywords": [
+   "1000 mg"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q17",
+  "type": "single",
+  "question": "At what eGFR is metformin contraindicated?",
+  "gold_entity_ids": [
+   "drug:metformin"
+  ],
+  "gold_doc_ids": [
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "renal_dosing_policy::c001"
+  ],
+  "gold_answer_keywords": [
+   "30"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q18",
+  "type": "single",
+  "question": "What does prior authorization rule PA-OPIOID-05 require?",
+  "gold_entity_ids": [
+   "policy:pa_opioid_05"
+  ],
+  "gold_doc_ids": [
+   "prior_auth_diabetes_opioid_imaging"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_diabetes_opioid_imaging::c000"
+  ],
+  "gold_answer_keywords": [
+   "7 days"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q19",
+  "type": "single",
+  "question": "What ICD-10 code must accompany an Eliquis prior authorization request?",
+  "gold_entity_ids": [
+   "drug:apixaban",
+   "policy:pa_anticoag_01"
+  ],
+  "gold_doc_ids": [
+   "prior_auth_cardiac_anticoag"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "I48.91"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q20",
+  "type": "single",
+  "question": "What is the tier of apixaban on the formulary?",
+  "gold_entity_ids": [
+   "drug:apixaban"
+  ],
+  "gold_doc_ids": [
+   "formulary_cardiovascular"
+  ],
+  "gold_chunk_ids": [
+   "formulary_cardiovascular::c002"
+  ],
+  "gold_answer_keywords": [
+   "tier 3"
+  ],
+  "expected_hops": 1,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q21",
+  "type": "2hop",
+  "question": "Which formulary drug that is metabolised by CYP2C9 is affected by fluconazole?",
+  "gold_entity_ids": [
+   "drug:fluconazole",
+   "enzyme:cyp2c9",
+   "drug:warfarin"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_substrate_table::c000"
+  ],
+  "gold_answer_keywords": [
+   "warfarin"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q22",
+  "type": "2hop",
+  "question": "Can Zocor be given with Biaxin?",
+  "gold_entity_ids": [
+   "drug:simvastatin",
+   "drug:clarithromycin",
+   "enzyme:cyp3a4"
+  ],
+  "gold_doc_ids": [
+   "ddi_contraindication_matrix",
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table"
+  ],
+  "gold_chunk_ids": [
+   "ddi_contraindication_matrix::c000"
+  ],
+  "gold_answer_keywords": [
+   "contraindicated"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q23",
+  "type": "2hop",
+  "question": "Which enzyme links fluoxetine to metoprolol, and what should be done to the metoprolol dose?",
+  "gold_entity_ids": [
+   "drug:fluoxetine",
+   "enzyme:cyp2d6",
+   "drug:metoprolol"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "ddi_contraindication_matrix"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "cyp450_substrate_table::c000",
+   "ddi_contraindication_matrix::c000"
+  ],
+  "gold_answer_keywords": [
+   "CYP2D6",
+   "halve"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q24",
+  "type": "2hop",
+  "question": "Why must omeprazole not be combined with Plavix?",
+  "gold_entity_ids": [
+   "drug:omeprazole",
+   "enzyme:cyp2c19",
+   "drug:clopidogrel"
+  ],
+  "gold_doc_ids": [
+   "ddi_contraindication_matrix",
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "cyp450_substrate_table::c000",
+   "ddi_contraindication_matrix::c000"
+  ],
+  "gold_answer_keywords": [
+   "CYP2C19"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q25",
+  "type": "2hop",
+  "question": "Which prior authorization rule applies to the drug used for atrial fibrillation that is a factor Xa inhibitor?",
+  "gold_entity_ids": [
+   "drug:apixaban",
+   "policy:pa_anticoag_01"
+  ],
+  "gold_doc_ids": [
+   "prior_auth_cardiac_anticoag",
+   "formulary_cardiovascular"
+  ],
+  "gold_chunk_ids": [
+   "formulary_cardiovascular::c002",
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-ANTICOAG-01"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q26",
+  "type": "2hop",
+  "question": "What renal dose should Eliquis be given at CrCl 15-29?",
+  "gold_entity_ids": [
+   "drug:apixaban",
+   "condition:renal_impairment"
+  ],
+  "gold_doc_ids": [
+   "renal_dosing_policy",
+   "formulary_cardiovascular"
+  ],
+  "gold_chunk_ids": [
+   "formulary_cardiovascular::c002",
+   "renal_dosing_policy::c001"
+  ],
+  "gold_answer_keywords": [
+   "2.5 mg"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q27",
+  "type": "2hop",
+  "question": "Which policy governs the renal dose adjustment for Lanoxin?",
+  "gold_entity_ids": [
+   "drug:digoxin",
+   "condition:renal_impairment",
+   "policy:rdp_01"
+  ],
+  "gold_doc_ids": [
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "renal_dosing_policy::c000",
+   "renal_dosing_policy::c001",
+   "renal_dosing_policy::c002"
+  ],
+  "gold_answer_keywords": [
+   "RDP-01"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q28",
+  "type": "2hop",
+  "question": "Which regulation governs the SOP that limits what is sent to payers for prior authorization?",
+  "gold_entity_ids": [
+   "sop:payer_disclosure",
+   "reg:hipaa"
+  ],
+  "gold_doc_ids": [
+   "hipaa_privacy_sop"
+  ],
+  "gold_chunk_ids": [
+   "hipaa_privacy_sop::c000",
+   "hipaa_privacy_sop::c001",
+   "hipaa_privacy_sop::c002",
+   "hipaa_privacy_sop::c003",
+   "hipaa_privacy_sop::c004"
+  ],
+  "gold_answer_keywords": [
+   "HIPAA"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q29",
+  "type": "2hop",
+  "question": "Which CPT-linked prior authorization rule applies to echocardiography in atrial fibrillation?",
+  "gold_entity_ids": [
+   "procedure:echocardiography",
+   "policy:pa_cardiac_02"
+  ],
+  "gold_doc_ids": [
+   "prior_auth_cardiac_anticoag",
+   "clinical_pathway_afib_anticoagulation"
+  ],
+  "gold_chunk_ids": [
+   "clinical_pathway_afib_anticoagulation::c002",
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-CARDIAC-02"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q30",
+  "type": "2hop",
+  "question": "Which drug does tramadol's CYP2D6 activation depend on being free from inhibition by, according to the contraindication matrix?",
+  "gold_entity_ids": [
+   "drug:tramadol",
+   "drug:fluoxetine",
+   "enzyme:cyp2d6"
+  ],
+  "gold_doc_ids": [
+   "ddi_contraindication_matrix",
+   "cyp450_inhibition_table"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "ddi_contraindication_matrix::c000"
+  ],
+  "gold_answer_keywords": [
+   "fluoxetine"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q31",
+  "type": "3hop",
+  "question": "A patient on warfarin is prescribed fluconazole. Through which enzyme do they interact and what INR check is required?",
+  "gold_entity_ids": [
+   "drug:fluconazole",
+   "enzyme:cyp2c9",
+   "drug:warfarin",
+   "lab:inr"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "ddi_contraindication_matrix",
+   "clinical_pathway_afib_anticoagulation"
+  ],
+  "gold_chunk_ids": [
+   "clinical_pathway_afib_anticoagulation::c001",
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "cyp450_substrate_table::c000",
+   "ddi_contraindication_matrix::c000"
+  ],
+  "gold_answer_keywords": [
+   "CYP2C9",
+   "3 days"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q32",
+  "type": "3hop",
+  "question": "Clarithromycin is prescribed to a patient on Eliquis with renal impairment. What enzyme and dose changes apply?",
+  "gold_entity_ids": [
+   "drug:clarithromycin",
+   "enzyme:cyp3a4",
+   "drug:apixaban",
+   "condition:renal_impairment"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "ddi_contraindication_matrix",
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "cyp450_substrate_table::c000",
+   "ddi_contraindication_matrix::c000",
+   "renal_dosing_policy::c001"
+  ],
+  "gold_answer_keywords": [
+   "CYP3A4",
+   "50 percent"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q33",
+  "type": "3hop",
+  "question": "If a patient on apixaban is given clarithromycin, which prior authorization rule applies to apixaban and which SOP governs that rule's payer disclosure?",
+  "gold_entity_ids": [
+   "drug:clarithromycin",
+   "enzyme:cyp3a4",
+   "drug:apixaban",
+   "policy:pa_anticoag_01",
+   "sop:payer_disclosure"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "prior_auth_cardiac_anticoag",
+   "hipaa_privacy_sop"
+  ],
+  "gold_chunk_ids": [
+   "hipaa_privacy_sop::c000",
+   "hipaa_privacy_sop::c004",
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-ANTICOAG-01",
+   "SOP-PRIV-05"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q34",
+  "type": "3hop",
+  "question": "Fluconazole inhibits an enzyme that metabolises warfarin; which condition does warfarin treat and which procedure for that condition needs prior authorization?",
+  "gold_entity_ids": [
+   "drug:fluconazole",
+   "enzyme:cyp2c9",
+   "drug:warfarin",
+   "condition:atrial_fibrillation",
+   "procedure:echocardiography"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "prior_auth_cardiac_anticoag",
+   "clinical_pathway_afib_anticoagulation"
+  ],
+  "gold_chunk_ids": [
+   "clinical_pathway_afib_anticoagulation::c002",
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "echocardiogram",
+   "PA-CARDIAC-02"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q35",
+  "type": "3hop",
+  "question": "Omeprazole inhibits the enzyme that activates clopidogrel. What condition is clopidogrel for and which procedure for it needs prior authorization?",
+  "gold_entity_ids": [
+   "drug:omeprazole",
+   "enzyme:cyp2c19",
+   "drug:clopidogrel",
+   "condition:coronary_artery_disease",
+   "procedure:cardiac_catheterization"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "prior_auth_cardiac_anticoag"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_cardiac_anticoag::c000",
+   "prior_auth_cardiac_anticoag::c001"
+  ],
+  "gold_answer_keywords": [
+   "cardiac catheterization",
+   "PA-CARDIAC-03"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q36",
+  "type": "3hop",
+  "question": "Fluoxetine inhibits the enzyme that activates tramadol; which prior authorization rule governs tramadol and what does it require?",
+  "gold_entity_ids": [
+   "drug:fluoxetine",
+   "enzyme:cyp2d6",
+   "drug:tramadol",
+   "policy:pa_opioid_05"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "prior_auth_diabetes_opioid_imaging"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_diabetes_opioid_imaging::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-OPIOID-05",
+   "7 days"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q37",
+  "type": "3hop",
+  "question": "Fluoxetine slows metoprolol metabolism; what condition does metoprolol treat and which monitoring procedure for it requires prior authorization?",
+  "gold_entity_ids": [
+   "drug:fluoxetine",
+   "enzyme:cyp2d6",
+   "drug:metoprolol",
+   "condition:hypertension",
+   "procedure:ambulatory_bp_monitoring"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "prior_auth_cardiac_anticoag"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-HTN-07"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q38",
+  "type": "3hop",
+  "question": "Metformin is contraindicated with which contrast agent at low eGFR, and which policy governs metformin's renal dose adjustment?",
+  "gold_entity_ids": [
+   "drug:metformin",
+   "drug:iohexol",
+   "condition:renal_impairment",
+   "policy:rdp_01"
+  ],
+  "gold_doc_ids": [
+   "ddi_contraindication_matrix",
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "ddi_contraindication_matrix::c000",
+   "renal_dosing_policy::c000",
+   "renal_dosing_policy::c001",
+   "renal_dosing_policy::c002"
+  ],
+  "gold_answer_keywords": [
+   "iohexol",
+   "RDP-01"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q39",
+  "type": "3hop",
+  "question": "For the diabetes drug metformin, which monitoring device needs prior authorization and under which rule?",
+  "gold_entity_ids": [
+   "drug:metformin",
+   "condition:type2_diabetes",
+   "procedure:cgm",
+   "policy:pa_diabetes_04"
+  ],
+  "gold_doc_ids": [
+   "formulary_endocrine_pain_other",
+   "prior_auth_diabetes_opioid_imaging"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_diabetes_opioid_imaging::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-DIABETES-04",
+   "continuous glucose"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q40",
+  "type": "3hop",
+  "question": "Clarithromycin raises simvastatin exposure through which enzyme, and what renal starting dose applies to simvastatin when CrCl is below 30?",
+  "gold_entity_ids": [
+   "drug:clarithromycin",
+   "enzyme:cyp3a4",
+   "drug:simvastatin",
+   "condition:renal_impairment"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "cyp450_substrate_table::c000",
+   "renal_dosing_policy::c001"
+  ],
+  "gold_answer_keywords": [
+   "CYP3A4",
+   "5 mg"
+  ],
+  "expected_hops": 3,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q41",
+  "type": "unanswerable",
+  "question": "What is the pediatric dosing of insulin glargine?",
+  "gold_entity_ids": [],
+  "gold_doc_ids": [],
+  "gold_chunk_ids": [],
+  "gold_answer_keywords": [],
+  "expected_hops": 0,
+  "expect_insufficient_evidence": true,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q42",
+  "type": "unanswerable",
+  "question": "Which prior authorization rule covers knee arthroscopy CPT 29881?",
+  "gold_entity_ids": [],
+  "gold_doc_ids": [],
+  "gold_chunk_ids": [],
+  "gold_answer_keywords": [],
+  "expected_hops": 0,
+  "expect_insufficient_evidence": true,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q43",
+  "type": "unanswerable",
+  "question": "What does the corpus say about rivaroxaban and CYP3A4?",
+  "gold_entity_ids": [],
+  "gold_doc_ids": [],
+  "gold_chunk_ids": [],
+  "gold_answer_keywords": [],
+  "expected_hops": 0,
+  "expect_insufficient_evidence": true,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q44",
+  "type": "unanswerable",
+  "question": "What is the GDPR data retention period for clinical records?",
+  "gold_entity_ids": [],
+  "gold_doc_ids": [],
+  "gold_chunk_ids": [],
+  "gold_answer_keywords": [],
+  "expected_hops": 0,
+  "expect_insufficient_evidence": true,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q45",
+  "type": "unanswerable",
+  "question": "What is the retail price of Eliquis?",
+  "gold_entity_ids": [],
+  "gold_doc_ids": [],
+  "gold_chunk_ids": [],
+  "gold_answer_keywords": [],
+  "expected_hops": 0,
+  "expect_insufficient_evidence": true,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q46",
+  "type": "unanswerable",
+  "question": "Which hospital administrator approved PA-ANTICOAG-01?",
+  "gold_entity_ids": [],
+  "gold_doc_ids": [],
+  "gold_chunk_ids": [],
+  "gold_answer_keywords": [],
+  "expected_hops": 0,
+  "expect_insufficient_evidence": true,
+  "tenant": "hospital_alpha"
+ }
+]

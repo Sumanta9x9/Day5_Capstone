@@ -1,0 +1,5 @@
+Metadata-Version: 2.4
+Name: healthrag
+Version: 0.1.0
+Summary: Autonomous Healthcare Graph RAG with Multi-Agent SRE, Observability and Red Teaming (local-first)
+Requires-Python: >=3.11

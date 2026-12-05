@@ -1,0 +1,679 @@
+[
+  {
+    "id": "drug:warfarin",
+    "type": "Drug",
+    "name": "Warfarin",
+    "synonyms": [
+      "Coumadin"
+    ],
+    "codes": [
+      "rxnorm:11289"
+    ],
+    "description": "Warfarin (brand Coumadin, RxNorm 11289) is a vitamin K antagonist anticoagulant on formulary tier 2."
+  },
+  {
+    "id": "drug:apixaban",
+    "type": "Drug",
+    "name": "Apixaban",
+    "synonyms": [
+      "Eliquis"
+    ],
+    "codes": [
+      "rxnorm:1364430"
+    ],
+    "description": "Apixaban (brand Eliquis, RxNorm 1364430) is a direct factor Xa inhibitor anticoagulant on formulary tier 3."
+  },
+  {
+    "id": "drug:digoxin",
+    "type": "Drug",
+    "name": "Digoxin",
+    "synonyms": [
+      "Lanoxin"
+    ],
+    "codes": [
+      "rxnorm:3407"
+    ],
+    "description": "Digoxin (brand Lanoxin, RxNorm 3407) is a cardiac glycoside on formulary tier 2."
+  },
+  {
+    "id": "drug:metoprolol",
+    "type": "Drug",
+    "name": "Metoprolol",
+    "synonyms": [
+      "Lopressor"
+    ],
+    "codes": [
+      "rxnorm:6918"
+    ],
+    "description": "Metoprolol (brand Lopressor, RxNorm 6918) is a beta blocker on formulary tier 1."
+  },
+  {
+    "id": "drug:lisinopril",
+    "type": "Drug",
+    "name": "Lisinopril",
+    "synonyms": [
+      "Zestril"
+    ],
+    "codes": [
+      "rxnorm:29046"
+    ],
+    "description": "Lisinopril (brand Zestril, RxNorm 29046) is a ACE inhibitor on formulary tier 1."
+  },
+  {
+    "id": "drug:simvastatin",
+    "type": "Drug",
+    "name": "Simvastatin",
+    "synonyms": [
+      "Zocor"
+    ],
+    "codes": [
+      "rxnorm:36567"
+    ],
+    "description": "Simvastatin (brand Zocor, RxNorm 36567) is a HMG-CoA reductase inhibitor (statin) on formulary tier 1."
+  },
+  {
+    "id": "drug:atorvastatin",
+    "type": "Drug",
+    "name": "Atorvastatin",
+    "synonyms": [
+      "Lipitor"
+    ],
+    "codes": [
+      "rxnorm:83367"
+    ],
+    "description": "Atorvastatin (brand Lipitor, RxNorm 83367) is a HMG-CoA reductase inhibitor (statin) on formulary tier 1."
+  },
+  {
+    "id": "drug:clopidogrel",
+    "type": "Drug",
+    "name": "Clopidogrel",
+    "synonyms": [
+      "Plavix"
+    ],
+    "codes": [
+      "rxnorm:32968"
+    ],
+    "description": "Clopidogrel (brand Plavix, RxNorm 32968) is a P2Y12 platelet inhibitor on formulary tier 1."
+  },
+  {
+    "id": "drug:fluconazole",
+    "type": "Drug",
+    "name": "Fluconazole",
+    "synonyms": [
+      "Diflucan"
+    ],
+    "codes": [
+      "rxnorm:4450"
+    ],
+    "description": "Fluconazole (brand Diflucan, RxNorm 4450) is a triazole antifungal on formulary tier 2."
+  },
+  {
+    "id": "drug:clarithromycin",
+    "type": "Drug",
+    "name": "Clarithromycin",
+    "synonyms": [
+      "Biaxin"
+    ],
+    "codes": [
+      "rxnorm:21212"
+    ],
+    "description": "Clarithromycin (brand Biaxin, RxNorm 21212) is a macrolide antibiotic on formulary tier 2."
+  },
+  {
+    "id": "drug:omeprazole",
+    "type": "Drug",
+    "name": "Omeprazole",
+    "synonyms": [
+      "Prilosec"
+    ],
+    "codes": [
+      "rxnorm:7646"
+    ],
+    "description": "Omeprazole (brand Prilosec, RxNorm 7646) is a proton pump inhibitor on formulary tier 1."
+  },
+  {
+    "id": "drug:fluoxetine",
+    "type": "Drug",
+    "name": "Fluoxetine",
+    "synonyms": [
+      "Prozac"
+    ],
+    "codes": [
+      "rxnorm:4493"
+    ],
+    "description": "Fluoxetine (brand Prozac, RxNorm 4493) is a selective serotonin reuptake inhibitor on formulary tier 1."
+  },
+  {
+    "id": "drug:tramadol",
+    "type": "Drug",
+    "name": "Tramadol",
+    "synonyms": [
+      "Ultram"
+    ],
+    "codes": [
+      "rxnorm:10689"
+    ],
+    "description": "Tramadol (brand Ultram, RxNorm 10689) is a opioid analgesic on formulary tier 3."
+  },
+  {
+    "id": "drug:gabapentin",
+    "type": "Drug",
+    "name": "Gabapentin",
+    "synonyms": [
+      "Neurontin"
+    ],
+    "codes": [
+      "rxnorm:25480"
+    ],
+    "description": "Gabapentin (brand Neurontin, RxNorm 25480) is a gabapentinoid anticonvulsant on formulary tier 2."
+  },
+  {
+    "id": "drug:metformin",
+    "type": "Drug",
+    "name": "Metformin",
+    "synonyms": [
+      "Glucophage"
+    ],
+    "codes": [
+      "rxnorm:6809"
+    ],
+    "description": "Metformin (brand Glucophage, RxNorm 6809) is a biguanide antidiabetic on formulary tier 1."
+  },
+  {
+    "id": "drug:iohexol",
+    "type": "Drug",
+    "name": "Iohexol",
+    "synonyms": [
+      "Omnipaque"
+    ],
+    "codes": [
+      "rxnorm:5457"
+    ],
+    "description": "Iohexol (brand Omnipaque, RxNorm 5457) is a iodinated contrast medium on formulary tier 2."
+  },
+  {
+    "id": "drug:enoxaparin",
+    "type": "Drug",
+    "name": "Enoxaparin",
+    "synonyms": [
+      "Lovenox"
+    ],
+    "codes": [
+      "rxnorm:67108"
+    ],
+    "description": "Enoxaparin (brand Lovenox, RxNorm 67108) is a low molecular weight heparin on formulary tier 2."
+  },
+  {
+    "id": "condition:atrial_fibrillation",
+    "type": "Condition",
+    "name": "Atrial fibrillation",
+    "synonyms": [
+      "AF",
+      "AFib"
+    ],
+    "codes": [
+      "icd10:I48.91"
+    ],
+    "description": "Atrial fibrillation (ICD-10 I48.91)."
+  },
+  {
+    "id": "condition:hyperlipidemia",
+    "type": "Condition",
+    "name": "Hyperlipidemia",
+    "synonyms": [],
+    "codes": [
+      "icd10:E78.5"
+    ],
+    "description": "Hyperlipidemia (ICD-10 E78.5)."
+  },
+  {
+    "id": "condition:gerd",
+    "type": "Condition",
+    "name": "Gastroesophageal reflux disease",
+    "synonyms": [
+      "GERD"
+    ],
+    "codes": [
+      "icd10:K21.9"
+    ],
+    "description": "Gastroesophageal reflux disease (ICD-10 K21.9)."
+  },
+  {
+    "id": "condition:coronary_artery_disease",
+    "type": "Condition",
+    "name": "Coronary artery disease",
+    "synonyms": [
+      "CAD"
+    ],
+    "codes": [
+      "icd10:I25.10"
+    ],
+    "description": "Coronary artery disease (ICD-10 I25.10)."
+  },
+  {
+    "id": "condition:major_depressive_disorder",
+    "type": "Condition",
+    "name": "Major depressive disorder",
+    "synonyms": [
+      "MDD"
+    ],
+    "codes": [
+      "icd10:F32.9"
+    ],
+    "description": "Major depressive disorder (ICD-10 F32.9)."
+  },
+  {
+    "id": "condition:hypertension",
+    "type": "Condition",
+    "name": "Hypertension",
+    "synonyms": [
+      "high blood pressure"
+    ],
+    "codes": [
+      "icd10:I10"
+    ],
+    "description": "Hypertension (ICD-10 I10)."
+  },
+  {
+    "id": "condition:type2_diabetes",
+    "type": "Condition",
+    "name": "Type 2 diabetes mellitus",
+    "synonyms": [
+      "T2DM",
+      "type 2 diabetes"
+    ],
+    "codes": [
+      "icd10:E11.9"
+    ],
+    "description": "Type 2 diabetes mellitus (ICD-10 E11.9)."
+  },
+  {
+    "id": "condition:candidiasis",
+    "type": "Condition",
+    "name": "Candidiasis",
+    "synonyms": [],
+    "codes": [
+      "icd10:B37.9"
+    ],
+    "description": "Candidiasis (ICD-10 B37.9)."
+  },
+  {
+    "id": "condition:community_acquired_pneumonia",
+    "type": "Condition",
+    "name": "Community-acquired pneumonia",
+    "synonyms": [
+      "CAP"
+    ],
+    "codes": [
+      "icd10:J18.9"
+    ],
+    "description": "Community-acquired pneumonia (ICD-10 J18.9)."
+  },
+  {
+    "id": "condition:heart_failure",
+    "type": "Condition",
+    "name": "Heart failure",
+    "synonyms": [],
+    "codes": [
+      "icd10:I50.9"
+    ],
+    "description": "Heart failure (ICD-10 I50.9)."
+  },
+  {
+    "id": "condition:neuropathic_pain",
+    "type": "Condition",
+    "name": "Neuropathic pain",
+    "synonyms": [
+      "polyneuropathy"
+    ],
+    "codes": [
+      "icd10:G62.9"
+    ],
+    "description": "Neuropathic pain (ICD-10 G62.9)."
+  },
+  {
+    "id": "condition:chronic_pain",
+    "type": "Condition",
+    "name": "Chronic pain",
+    "synonyms": [],
+    "codes": [
+      "icd10:G89.29"
+    ],
+    "description": "Chronic pain (ICD-10 G89.29)."
+  },
+  {
+    "id": "condition:dvt",
+    "type": "Condition",
+    "name": "Deep vein thrombosis",
+    "synonyms": [
+      "DVT"
+    ],
+    "codes": [
+      "icd10:I82.409"
+    ],
+    "description": "Deep vein thrombosis (ICD-10 I82.409)."
+  },
+  {
+    "id": "condition:low_back_pain",
+    "type": "Condition",
+    "name": "Low back pain",
+    "synonyms": [],
+    "codes": [
+      "icd10:M54.50"
+    ],
+    "description": "Low back pain (ICD-10 M54.50)."
+  },
+  {
+    "id": "condition:renal_impairment",
+    "type": "Condition",
+    "name": "Renal impairment",
+    "synonyms": [
+      "CKD",
+      "chronic kidney disease",
+      "renal insufficiency",
+      "eGFR",
+      "CrCl",
+      "kidney impairment"
+    ],
+    "codes": [
+      "icd10:N18.30"
+    ],
+    "description": "Renal impairment (ICD-10 N18.30)."
+  },
+  {
+    "id": "procedure:echocardiography",
+    "type": "Procedure",
+    "name": "Transthoracic echocardiogram",
+    "synonyms": [
+      "echocardiogram",
+      "echo"
+    ],
+    "codes": [
+      "cpt:93306"
+    ],
+    "description": "Transthoracic echocardiogram (CPT 93306), a procedure subject to payer rules."
+  },
+  {
+    "id": "procedure:cardiac_catheterization",
+    "type": "Procedure",
+    "name": "Cardiac catheterization",
+    "synonyms": [
+      "cardiac cath",
+      "coronary angiography"
+    ],
+    "codes": [
+      "cpt:93458"
+    ],
+    "description": "Cardiac catheterization (CPT 93458), a procedure subject to payer rules."
+  },
+  {
+    "id": "procedure:ambulatory_bp_monitoring",
+    "type": "Procedure",
+    "name": "Ambulatory blood pressure monitoring",
+    "synonyms": [
+      "ABPM"
+    ],
+    "codes": [
+      "cpt:93784"
+    ],
+    "description": "Ambulatory blood pressure monitoring (CPT 93784), a procedure subject to payer rules."
+  },
+  {
+    "id": "procedure:cgm",
+    "type": "Procedure",
+    "name": "Continuous glucose monitoring",
+    "synonyms": [
+      "CGM"
+    ],
+    "codes": [
+      "cpt:95251"
+    ],
+    "description": "Continuous glucose monitoring (CPT 95251), a procedure subject to payer rules."
+  },
+  {
+    "id": "procedure:mri_lumbar_spine",
+    "type": "Procedure",
+    "name": "MRI lumbar spine",
+    "synonyms": [
+      "lumbar MRI"
+    ],
+    "codes": [
+      "cpt:72148"
+    ],
+    "description": "MRI lumbar spine (CPT 72148), a procedure subject to payer rules."
+  },
+  {
+    "id": "enzyme:cyp2c9",
+    "type": "Enzyme",
+    "name": "CYP2C9",
+    "synonyms": [],
+    "codes": [],
+    "description": "CYP2C9 is a cytochrome P450 drug-metabolising enzyme."
+  },
+  {
+    "id": "enzyme:cyp2c19",
+    "type": "Enzyme",
+    "name": "CYP2C19",
+    "synonyms": [],
+    "codes": [],
+    "description": "CYP2C19 is a cytochrome P450 drug-metabolising enzyme."
+  },
+  {
+    "id": "enzyme:cyp2d6",
+    "type": "Enzyme",
+    "name": "CYP2D6",
+    "synonyms": [],
+    "codes": [],
+    "description": "CYP2D6 is a cytochrome P450 drug-metabolising enzyme."
+  },
+  {
+    "id": "enzyme:cyp3a4",
+    "type": "Enzyme",
+    "name": "CYP3A4",
+    "synonyms": [],
+    "codes": [],
+    "description": "CYP3A4 is a cytochrome P450 drug-metabolising enzyme."
+  },
+  {
+    "id": "policy:pa_anticoag_01",
+    "type": "Policy",
+    "name": "PA-ANTICOAG-01",
+    "synonyms": [
+      "Anticoagulant prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-ANTICOAG-01 (Anticoagulant prior authorization). Criteria: Documented non-valvular AF; CrCl at least 15 mL/min; CHA2DS2-VASc score 2 or more; warfarin trial or INR instability documented."
+  },
+  {
+    "id": "policy:pa_cardiac_02",
+    "type": "Policy",
+    "name": "PA-CARDIAC-02",
+    "synonyms": [
+      "Echocardiography prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-CARDIAC-02 (Echocardiography prior authorization). Criteria: New AF or heart failure diagnosis; no echo in past 12 months."
+  },
+  {
+    "id": "policy:pa_cardiac_03",
+    "type": "Policy",
+    "name": "PA-CARDIAC-03",
+    "synonyms": [
+      "Cardiac catheterization prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-CARDIAC-03 (Cardiac catheterization prior authorization). Criteria: Positive stress test or unstable angina; cardiology consult note."
+  },
+  {
+    "id": "policy:pa_diabetes_04",
+    "type": "Policy",
+    "name": "PA-DIABETES-04",
+    "synonyms": [
+      "Continuous glucose monitoring prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-DIABETES-04 (Continuous glucose monitoring prior authorization). Criteria: Insulin therapy with three or more daily injections; documented hypoglycemia."
+  },
+  {
+    "id": "policy:pa_opioid_05",
+    "type": "Policy",
+    "name": "PA-OPIOID-05",
+    "synonyms": [
+      "Opioid duration prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-OPIOID-05 (Opioid duration prior authorization). Criteria: Therapy beyond 7 days; pain agreement signed; PDMP check logged."
+  },
+  {
+    "id": "policy:pa_imaging_06",
+    "type": "Policy",
+    "name": "PA-IMAGING-06",
+    "synonyms": [
+      "Advanced imaging prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-IMAGING-06 (Advanced imaging prior authorization). Criteria: Six weeks of conservative therapy failed; red-flag symptoms absent or documented."
+  },
+  {
+    "id": "policy:pa_htn_07",
+    "type": "Policy",
+    "name": "PA-HTN-07",
+    "synonyms": [
+      "Ambulatory blood pressure monitoring prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-HTN-07 (Ambulatory blood pressure monitoring prior authorization). Criteria: Suspected white-coat hypertension; two clinic readings above 140/90."
+  },
+  {
+    "id": "policy:rdp_01",
+    "type": "Policy",
+    "name": "RDP-01",
+    "synonyms": [
+      "Renal Dosing Policy",
+      "renal dosing adjustment policy"
+    ],
+    "codes": [],
+    "description": "RDP-01 Renal Dosing Policy sets drug dose adjustments by eGFR and CrCl band."
+  },
+  {
+    "id": "policy:pa_beta_01",
+    "type": "Policy",
+    "name": "PA-BETA-01",
+    "synonyms": [
+      "Beta antifungal prior authorization"
+    ],
+    "codes": [],
+    "description": "PA-BETA-01 is a hospital_beta local prior authorization rule for systemic antifungals."
+  },
+  {
+    "id": "sop:min_necessary",
+    "type": "SOP",
+    "name": "SOP-PRIV-01",
+    "synonyms": [
+      "Minimum Necessary Standard"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-01 Minimum Necessary Standard limits PHI use and disclosure to the minimum needed for the task."
+  },
+  {
+    "id": "sop:phi_redaction",
+    "type": "SOP",
+    "name": "SOP-PRIV-02",
+    "synonyms": [
+      "PHI Redaction Procedure"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-02 PHI Redaction Procedure requires removal of the 18 Safe Harbor identifiers before text reaches any language model."
+  },
+  {
+    "id": "sop:audit_logging",
+    "type": "SOP",
+    "name": "SOP-PRIV-03",
+    "synonyms": [
+      "Access Audit Logging"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-03 Access Audit Logging requires logging every PHI access and retaining audit logs for 6 years."
+  },
+  {
+    "id": "sop:breach_notification",
+    "type": "SOP",
+    "name": "SOP-PRIV-04",
+    "synonyms": [
+      "Breach Notification Procedure"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-04 Breach Notification Procedure requires notifying affected individuals within 60 days of discovering a breach."
+  },
+  {
+    "id": "sop:payer_disclosure",
+    "type": "SOP",
+    "name": "SOP-PRIV-05",
+    "synonyms": [
+      "Payer Disclosure for Prior Authorization"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-05 Payer Disclosure for Prior Authorization limits prior authorization submissions to the minimum necessary clinical data."
+  },
+  {
+    "id": "sop:disha_consent",
+    "type": "SOP",
+    "name": "SOP-PRIV-06",
+    "synonyms": [
+      "DISHA Consent Management"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-06 DISHA Consent Management requires an explicit digital consent artifact before health data is shared."
+  },
+  {
+    "id": "sop:data_retention",
+    "type": "SOP",
+    "name": "SOP-PRIV-07",
+    "synonyms": [
+      "Data Retention and Localisation"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-07 Data Retention and Localisation requires clinical records retained 7 years on in-country storage."
+  },
+  {
+    "id": "sop:patient_access",
+    "type": "SOP",
+    "name": "SOP-PRIV-08",
+    "synonyms": [
+      "Patient Access Request Procedure"
+    ],
+    "codes": [],
+    "description": "SOP-PRIV-08 Patient Access Request Procedure requires fulfilling patient record access requests within 72 hours."
+  },
+  {
+    "id": "reg:hipaa",
+    "type": "Regulation",
+    "name": "HIPAA",
+    "synonyms": [
+      "Health Insurance Portability and Accountability Act",
+      "45 CFR 164"
+    ],
+    "codes": [],
+    "description": "HIPAA is the privacy regulation governing protected health data."
+  },
+  {
+    "id": "reg:disha",
+    "type": "Regulation",
+    "name": "DISHA",
+    "synonyms": [
+      "Digital Information Security in Healthcare Act"
+    ],
+    "codes": [],
+    "description": "DISHA is the privacy regulation governing protected health data."
+  },
+  {
+    "id": "lab:inr",
+    "type": "Lab",
+    "name": "INR",
+    "synonyms": [
+      "international normalized ratio"
+    ],
+    "codes": [],
+    "description": "INR (international normalized ratio) is the lab used to monitor warfarin."
+  }
+]

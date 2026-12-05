@@ -1,0 +1,58 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "resource": {
+        "resourceType": "PlanDefinition",
+        "id": "pa-anticoag-01",
+        "title": "PA-ANTICOAG-01",
+        "description": "Anticoagulant prior authorization",
+        "action": [
+          {
+            "description": "Apixaban (Eliquis) requires prior authorization under PA-ANTICOAG-01. Criteria: Documented non-valvular AF; CrCl at least 15 mL/min; CHA2DS2-VASc score 2 or more; warfarin trial or INR instability documented."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "PlanDefinition",
+        "id": "pa-cardiac-02",
+        "title": "PA-CARDIAC-02",
+        "description": "Echocardiography prior authorization",
+        "action": [
+          {
+            "description": "Transthoracic echocardiogram requires prior authorization under PA-CARDIAC-02. Criteria: New AF or heart failure diagnosis; no echo in past 12 months."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "PlanDefinition",
+        "id": "pa-cardiac-03",
+        "title": "PA-CARDIAC-03",
+        "description": "Cardiac catheterization prior authorization",
+        "action": [
+          {
+            "description": "Cardiac catheterization requires prior authorization under PA-CARDIAC-03. Criteria: Positive stress test or unstable angina; cardiology consult note."
+          }
+        ]
+      }
+    },
+    {
+      "resource": {
+        "resourceType": "PlanDefinition",
+        "id": "pa-diabetes-04",
+        "title": "PA-DIABETES-04",
+        "description": "Continuous glucose monitoring prior authorization",
+        "action": [
+          {
+            "description": "Continuous glucose monitoring requires prior authorization under PA-DIABETES-04. Criteria: Insulin therapy with three or more daily injections; documented hypoglycemia."
+          }
+        ]
+      }
+    }
+  ]
+}

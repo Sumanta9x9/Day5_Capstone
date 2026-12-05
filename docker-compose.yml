@@ -1,0 +1,16 @@
+# Local parity with the Azure topology. Redis is optional: the app ships an in-process semantic cache with the same
+# 0.94 cosine threshold; point HRAG_REDIS_URL at this service once a Redis-backed SemanticCache is enabled.
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      HRAG_LLM_MODE: ${HRAG_LLM_MODE:-live}
+    volumes:
+      - hrag-data:/app/data
+  redis:
+    image: redis:7-alpine
+    profiles: ["redis"]
+volumes:
+  hrag-data:
