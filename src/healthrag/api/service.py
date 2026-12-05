@@ -17,6 +17,7 @@ from ..agents.runbook import Runbook
 from ..agents.runtime import runtime
 from ..agents.sre import SREAgent
 from ..config import ROOT, settings
+from ..adapters.graph_vector import DatastoreThrottled
 from ..graph.llm import LLMRateLimited
 from ..graph.workflow import Engine
 from ..mcp_servers.gateway import gateway
@@ -91,6 +92,10 @@ class Service:
                 return 503, {"error": "circuit_open", "reason": reason, "detail": "SRE circuit breaker active; no cached answer available"}
             try:
                 st = self.engine.run(query, tenant, max_hops)
+            except DatastoreThrottled as e:
+                self._record_failure(query, tenant, t0, str(e))
+                return 503, {"error": "datastore_throttled", "retry_after_ms": round(e.retry_after_ms),
+                             "detail": "graph store request-unit budget exceeded; retry shortly"}
             except LLMRateLimited as e:
                 self._record_failure(query, tenant, t0, "http_429")
                 return 503, {"error": "rate_limited", "detail": "upstream model rate limit; retry shortly"}

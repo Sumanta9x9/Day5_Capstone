@@ -59,6 +59,9 @@ class Settings(BaseSettings):
     telemetry_db_path: Path = ROOT / "data" / "telemetry.db"  # Azure Monitor stand-in
     runbook_path: Path = ROOT / "data" / "runbook.json"
     default_tenant: str = "hospital_alpha"
+    # Cosmos-style provisioned throughput for the graph store stand-in; 0 = unlimited (default). When set, reads beyond the
+    # budget raise DatastoreThrottled (HTTP-429-like) so the SRE/RCA path can be exercised by real pressure, not injection.
+    ru_per_second: float = 0.0
 
     # ---- Load-test mode: pre-warmed cache + deterministic synthesis stub ---
     load_test_mode: bool = False

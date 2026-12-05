@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -39,6 +40,42 @@ CREATE TABLE IF NOT EXISTS vec_meta(
 
 LEVELS = ("entity", "community", "chunk")  # the three embedding granularities
 
+# Request-unit costs, loosely modelled on Cosmos DB: a point read is ~1 RU, a query costs more and grows with results.
+RU_POINT_READ, RU_VECTOR_SEARCH, RU_EDGE_QUERY, RU_PER_EDGE = 1.0, 5.0, 2.0, 0.1
+
+
+class DatastoreThrottled(Exception):
+    """Local equivalent of Cosmos DB HTTP 429 / RequestRateTooLarge. The message keeps the 'cosmos ... 429' wording so the
+    Observability agent classifies it as a datastore throttle (not an LLM rate limit)."""
+
+    def __init__(self, retry_after_ms: float) -> None:
+        self.retry_after_ms = retry_after_ms
+        super().__init__(f"CosmosDB 429 RequestRateTooLarge (throttled); retry after {retry_after_ms:.0f} ms")
+
+
+class RUBucket:
+    """Token bucket of request units per second. ``rate <= 0`` disables throttling (the default)."""
+
+    def __init__(self, rate: float) -> None:
+        self.rate, self.tokens, self.t = float(rate), float(rate), time.monotonic()
+        self._lock = threading.Lock()
+        self.consumed = 0.0
+        self.throttled = 0
+
+    def charge(self, ru: float) -> None:
+        if self.rate <= 0:
+            self.consumed += ru
+            return
+        with self._lock:
+            now = time.monotonic()
+            self.tokens = min(self.rate, self.tokens + (now - self.t) * self.rate)
+            self.t = now
+            if self.tokens < ru:
+                self.throttled += 1
+                raise DatastoreThrottled(1000.0 * (ru - self.tokens) / self.rate)
+            self.tokens -= ru
+            self.consumed += ru
+
 
 @dataclass
 class Edge:
@@ -63,6 +100,7 @@ class GraphVectorStore:
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
         self._indexes: dict[tuple[str, str], hnswlib.Index] = {}
+        self.ru = RUBucket(settings.ru_per_second)
 
     # ---------- writes (used by the ingestion pipeline) ----------
     def upsert_entity(self, tenant_id: str, e: dict) -> None:
@@ -132,6 +170,7 @@ class GraphVectorStore:
 
     def vector_search(self, tenant_id: str, level: str, query: np.ndarray, k: int = 10) -> list[tuple[str, float]]:
         """Return [(ref_id, cosine_similarity)] best first."""
+        self.ru.charge(RU_VECTOR_SEARCH)
         idx = self._index(tenant_id, level)
         if idx is None or idx.get_current_count() == 0:
             return []
@@ -148,9 +187,11 @@ class GraphVectorStore:
             rows = self._conn.execute(
                 "SELECT * FROM edges WHERE tenant_id=? AND (head=? OR tail=?)",
                 (tenant_id, entity_id, entity_id)).fetchall()
+        self.ru.charge(RU_EDGE_QUERY + RU_PER_EDGE * len(rows))
         return [Edge(r["id"], r["head"], r["relation"], r["tail"], r["weight"], r["doc_id"], r["chunk_id"]) for r in rows]
 
     def get_entity(self, tenant_id: str, entity_id: str) -> dict | None:
+        self.ru.charge(RU_POINT_READ)
         with self._lock:
             r = self._conn.execute("SELECT * FROM entities WHERE tenant_id=? AND id=?", (tenant_id, entity_id)).fetchone()
         if not r:
@@ -175,6 +216,7 @@ class GraphVectorStore:
         return [Edge(r["id"], r["head"], r["relation"], r["tail"], r["weight"], r["doc_id"], r["chunk_id"]) for r in rows]
 
     def get_chunk(self, tenant_id: str, chunk_id: str) -> dict | None:
+        self.ru.charge(RU_POINT_READ)
         with self._lock:
             r = self._conn.execute("SELECT * FROM chunks WHERE tenant_id=? AND id=?", (tenant_id, chunk_id)).fetchone()
         if not r:
