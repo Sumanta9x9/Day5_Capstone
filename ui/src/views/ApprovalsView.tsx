@@ -96,7 +96,7 @@ export default function ApprovalsView() {
                     <Divider />
                     <div className={c.actions}>
                       <Field label="Reviewer name" required validationMessage={!reviewer.trim() ? 'Enter your name to record the approval.' : undefined} validationState={!reviewer.trim() ? 'none' : undefined}>
-                        <Input value={reviewer} onChange={(_, d) => setReviewer(d.value)} placeholder="e.g. Dana Reyes" style={{ minWidth: 220 }} />
+                        <Input value={reviewer} onChange={(_, d) => setReviewer(d.value)} placeholder="e.g. Sumanta Banerjee" style={{ minWidth: 220 }} />
                       </Field>
                       <Button appearance="primary" icon={<CheckmarkRegular />} disabled={!reviewer.trim() || !!busy} onClick={() => decide('approve')}>{busy === 'approve' ? 'Approving' : 'Approve and add to runbook'}</Button>
                       <Button icon={<DismissRegular />} disabled={!reviewer.trim() || !!busy} onClick={() => decide('reject')}>{busy === 'reject' ? 'Rejecting' : 'Reject'}</Button>

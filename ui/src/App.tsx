@@ -109,7 +109,7 @@ function Shell({ dark, setDark }: { dark: boolean; setDark: (b: boolean) => void
         <Tooltip content={dark ? 'Switch to light theme' : 'Switch to dark theme'} relationship="label">
           <Button className={c.barBtn} appearance="transparent" icon={dark ? <WeatherSunnyRegular /> : <WeatherMoonRegular />} onClick={() => setDark(!dark)} />
         </Tooltip>
-        <Persona className={c.hideSm} size="small" avatar={{ color: 'colorful', name: 'Dana Reyes', size: 28 }} primaryText={{ style: { color: 'var(--hgr-appbar-fg)' } }} name="Dana Reyes" />
+        <Persona className={c.hideSm} size="small" avatar={{ color: 'colorful', name: 'Sumanta Banerjee', size: 28 }} primaryText={{ style: { color: 'var(--hgr-appbar-fg)' } }} name="Sumanta Banerjee" />
       </header>
       <div className={c.shell}>
         <nav className={mergeClasses(c.nav, collapsed && c.navCollapsed)} aria-label="Primary">
