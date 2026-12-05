@@ -10,6 +10,7 @@ from healthrag.config import settings
 def client(tmp_path, monkeypatch):
     monkeypatch.setattr(main, "_CONFIG_AUDIT", tmp_path / "audit.jsonl")
     monkeypatch.setattr(main, "get_service", lambda: type("S", (), {"engine": type("E", (), {"cache": type("C", (), {"threshold": 0.94})()})()})())
+    monkeypatch.delenv("HRAG_ADMIN_TOKEN", raising=False)
     for k in ("top_k_edges", "rrf_k", "cache_cosine_threshold"):
         monkeypatch.setattr(settings, k, getattr(settings, k))  # restore after the test
     return TestClient(main.app, client=("127.0.0.1", 5000))
