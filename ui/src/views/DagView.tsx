@@ -50,7 +50,7 @@ function StageNode({ data }: NodeProps<Node<NData>>) {
 function LaneLabel({ data }: NodeProps<Node<NData>>) { const c = useStyles(); return <div className={c.lane}>{data.text}</div>; }
 const nodeTypes = { stage: StageNode, lane: LaneLabel };
 
-const COL = 240, ROW = 92, LANE_GAP = 70;
+const COL = 240, ROW = 92, LANE_GAP = 70, WRAP = 5;
 
 /** Longest-path layering per graph. Back edges (retry loops) are dropped from the layering via DFS so cycles do not diverge. */
 function layout(dag: Dag) {
@@ -71,8 +71,10 @@ function layout(dag: Dag) {
   [0, 1].forEach((l) => {
     const cols = new Map<number, DagNode[]>();
     dag.nodes.filter((n) => lane(n) === l).forEach((n) => cols.set(layer.get(n.id)!, [...(cols.get(layer.get(n.id)!) ?? []), n]));
-    laneH[l] = Math.max(1, ...[...cols.values()].map((a) => a.length)) * ROW;
-    cols.forEach((a, x) => a.forEach((n, i) => pos.set(n.id, { x: x * COL, y: (laneH[l] - a.length * ROW) / 2 + i * ROW + (l === 0 ? 0 : 0) })));
+    const tall = Math.max(1, ...[...cols.values()].map((a) => a.length)) * ROW;
+    const rows = Math.floor(Math.max(0, ...cols.keys()) / WRAP) + 1;           // wrap long lanes so the fitted view stays legible
+    laneH[l] = rows * tall + (rows - 1) * 24;
+    cols.forEach((a, x) => a.forEach((n, i) => pos.set(n.id, { x: (x % WRAP) * COL, y: Math.floor(x / WRAP) * (tall + 24) + (tall - a.length * ROW) / 2 + i * ROW })));
   });
   const y1 = 30 + laneH[0] + LANE_GAP;
   dag.nodes.filter((n) => lane(n) === 1).forEach((n) => { const p = pos.get(n.id)!; pos.set(n.id, { x: p.x, y: p.y + y1 }); });

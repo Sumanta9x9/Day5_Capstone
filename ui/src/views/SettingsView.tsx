@@ -68,8 +68,8 @@ export default function SettingsView() {
                   const dirty = f.editable && v !== f.value;
                   return (
                     <TableRow key={f.key}>
-                      <TableCell style={{ minWidth: 190 }}><TableCellLayout description={<code>{f.key}</code>}>{f.label}</TableCellLayout></TableCell>
-                      <TableCell><Text weight="semibold" className={c.num}>{fmt(f.value)}</Text></TableCell>
+                      <TableCell style={{ minWidth: 230, paddingRight: 16 }}><TableCellLayout description={<code>{f.key}</code>}>{f.label}</TableCellLayout></TableCell>
+                      <TableCell style={{ paddingLeft: 20 }}><Text weight="semibold" className={c.num}>{fmt(f.value)}</Text></TableCell>
                       <TableCell><Text className={`${c.num} ${c.muted}`}>{fmt(f.default)}</Text></TableCell>
                       <TableCell><Text className={`${c.num} ${c.muted}`}>{fmt(f.min)} to {fmt(f.max)}</Text></TableCell>
                       <TableCell style={{ minWidth: 230 }}>
