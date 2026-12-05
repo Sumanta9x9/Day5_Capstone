@@ -159,7 +159,7 @@ class Engine:
 
     @staticmethod
     def r_verify(s: QState) -> str:
-        if s.get("faithfulness", 1.0) < 0.7 and s.get("attempts", 0) < 2 and not s.get("insufficient") \
+        if s.get("faithfulness", 1.0) < 0.5 and s.get("attempts", 0) < 2 and not s.get("insufficient") \
                 and settings.llm_mode != "offline" and not settings.load_test_mode:
             return "synthesize"          # the cycle: regenerate with a stricter citation instruction
         return "scrub"
@@ -202,7 +202,7 @@ class Engine:
 
 def evidence_of(sg: Subgraph) -> dict[str, str]:
     ev = {e.id: f"{e.head} {e.relation} {e.tail} " + " ".join(sg.entities.get(x, {}).get("name", "") for x in (e.head, e.tail)) for e in sg.edges}
-    ev.update({c["id"]: c["text"] for c in sg.chunks})
+    ev.update({c["id"]: c.get("prompt_text", c["text"]) for c in sg.chunks})
     return ev
 
 

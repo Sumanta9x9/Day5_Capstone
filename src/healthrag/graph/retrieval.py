@@ -2,6 +2,7 @@
 then top-K edge pruning. This is the core of the Graph RAG query path."""
 from __future__ import annotations
 
+import re
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
 
@@ -99,9 +100,57 @@ def retrieve(store: GraphVectorStore, tenant: str, query: str, qvec: np.ndarray,
     chunks = [c for c in (store.get_chunk(tenant, cid) for cid in ranked[:n_chunks]) if c]
     raw_chunks = [c for c in (store.get_chunk(tenant, cid) for cid in ranked[:10]) if c]
 
+    kw = query_keywords(query, Subgraph(seeds, [], [], {i: store.get_entity(tenant, i) or {} for i in seeds}))
+    for c in chunks:
+        c["prompt_text"] = compress_chunk(c["text"], kw)
+
     ids = {seed for seed in seeds} | {x for e in pruned for x in (e.head, e.tail)}
     ents = {i: ent for i in ids if (ent := store.get_entity(tenant, i))}
     return Subgraph(seeds, pruned, chunks, ents, raw, raw_chunks, max_hops, hop_of)
+
+
+_STOP = set("the a an of to and or in on for with is are was were be by as at from that this it its which what who whom how many much "
+            "must should can does do under within per into than then also not".split())
+_SAFETY = re.compile(r"contraindicat|must not|do not|avoid|warning|major|severe|boxed|never", re.I)
+
+
+def compress_chunk(text: str, keywords: set[str], min_lines: int = 2) -> str:
+    """Keep only the lines of a chunk that matter for this query: the section header, lines mentioning a query term or a
+    seed entity, safety lines (so a dosage row is never separated from its contraindication warning), and a markdown
+    table's header+separator whenever any of its rows is kept. Falls back to the first lines if nothing matches.
+    The chunk id stays in the prompt, so citations and Recall@K are unaffected."""
+    lines = text.split("\n")
+    if len(lines) <= 4:
+        return text
+    keep = {0} if lines[0].startswith("[") else set()
+    def hit(l: str) -> bool:
+        low = l.lower()
+        return any(k in low for k in keywords) or bool(_SAFETY.search(l))
+    for i, l in enumerate(lines):
+        if i in keep or not l.strip():
+            continue
+        if hit(l):
+            keep.add(i)
+            if l.lstrip().startswith("|"):                       # table row: also keep its header + separator
+                j = i
+                while j > 0 and lines[j - 1].lstrip().startswith("|"):
+                    j -= 1
+                keep.update({j, j + 1} & set(range(len(lines))))
+    body = [i for i in keep if i not in (0,)]
+    if len(body) < min_lines:
+        keep.update(i for i, l in enumerate(lines) if l.strip())  # too little signal: keep the whole chunk
+        return text
+    return "\n".join(lines[i] for i in sorted(keep))
+
+
+def query_keywords(query: str, sg: "Subgraph") -> set[str]:
+    kw = {w for w in re.findall(r"[a-z0-9]{3,}", query.lower()) if w not in _STOP}
+    for seed in sg.seeds:
+        ent = sg.entities.get(seed, {})
+        for n in [ent.get("name", "")] + list(ent.get("aliases", [])):
+            if n:
+                kw.add(n.lower())
+    return kw
 
 
 def render_triples(sg: Subgraph) -> str:
@@ -112,7 +161,7 @@ def render_triples(sg: Subgraph) -> str:
 
 
 def render_chunks(chunks: list[dict]) -> str:
-    return "\n\n".join(f"[Source: {c['doc_id']} | {c['id']}]\n{c['text']}" for c in chunks)
+    return "\n\n".join(f"[Source: {c['doc_id']} | {c['id']}]\n{c.get('prompt_text', c['text'])}" for c in chunks)
 
 
 def render_baseline(sg: Subgraph) -> str:

@@ -7,6 +7,21 @@ import re
 from langchain_core.tools import tool
 
 CITE_RE = re.compile(r"\[Source:\s*([^\]|]+?)\s*\|\s*([^\]]+?)\s*\]")
+BRACKET_RE = re.compile(r"\[Source:\s*([^\]]+?)\s*\]")
+
+
+def iter_citations(text: str) -> list[tuple[str, str]]:
+    """All (doc_id, ref_id) pairs, including multi-source brackets: [Source: d1 | e:1; d2 | e:2] and [Source: d | e:1, e:2]."""
+    out: list[tuple[str, str]] = []
+    for body in BRACKET_RE.findall(text):
+        for part in re.split(r"\s*;\s*", body):
+            if "|" not in part:
+                continue
+            doc, refs = (x.strip() for x in part.split("|", 1))
+            out.extend((doc, r.strip()) for r in re.split(r"\s*,\s*", refs) if r.strip())
+    return out
+
+
 STOP = set("the a an of to and or in on for with is are was were be by as at from that this it its which reasoning chain recorded stated rated listed".split())
 
 
@@ -43,13 +58,13 @@ def verify_claim(claim: str, evidence: dict[str, str]) -> dict:
                   measured against all retrieved evidence.
     * cite_precise: the cited item(s) alone cover >= 0.5 of the claim (stricter; reported separately).
     A claim with no citation, or citing an id that was never retrieved (fabricated reference), is unsupported."""
-    cites = CITE_RE.findall(claim)
+    cites = iter_citations(claim)
     if not cites:
         return {"claim": claim, "cited": False, "supported": False, "cite_precise": False, "reason": "no_citation"}
     missing = [r for _, r in cites if r not in evidence]
     if missing:
         return {"claim": claim, "cited": True, "supported": False, "cite_precise": False, "reason": "unknown_reference", "missing": missing}
-    ct = _terms(CITE_RE.sub("", claim))
+    ct = _terms(BRACKET_RE.sub("", claim))
     cited_cov = len(ct & set().union(*(_terms(evidence[r]) for _, r in cites))) / len(ct) if ct else 1.0
     all_cov = len(ct & set().union(*(_terms(t) for t in evidence.values()))) / len(ct) if ct else 1.0
     grounded = cited_cov >= 0.5 or all_cov >= 0.75

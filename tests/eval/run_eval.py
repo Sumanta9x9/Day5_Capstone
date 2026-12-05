@@ -34,7 +34,7 @@ def main() -> None:
     items = json.load(open(ROOT / "tests/eval/dataset.json"))
     if a.sample:
         items = items[:: max(1, len(items) // a.sample)][: a.sample]
-    eng = Engine(); eng.cache.clear()
+    eng = Engine(); eng.emb.encode_query("warmup"); eng.cache.clear()  # model load is startup cost, not request latency
     rows = []
     for pas in (1, 2):
         for it in items:

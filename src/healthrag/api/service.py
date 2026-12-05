@@ -130,11 +130,11 @@ class Service:
                     "metrics": {"latency_ms": ms, "stages": st.get("stage_ms", {}), "tokens": {"baseline": 0, "optimized": 0, "reduction_pct": 0.0},
                                 "faithfulness": 1.0, "max_hops_used": 0}}
         sg = st["sg"]
-        from ..tools.citation import CITE_RE
+        from ..tools.citation import iter_citations
         cites = []
         chunk_text = {c["id"]: c["text"] for c in sg.chunks}
         edge_text = {e.id: f"{e.head} -[{e.relation}]-> {e.tail}" for e in sg.edges}
-        for doc, ref in dict.fromkeys(CITE_RE.findall(st["answer"])):
+        for doc, ref in dict.fromkeys(iter_citations(st["answer"])):
             cites.append({"doc_id": doc, "ref_id": ref, "text": chunk_text.get(ref) or edge_text.get(ref, "")})
         return {"answer": st["answer"], "citations": cites, "blocked": False, "cache_hit": bool(st.get("cache_hit")),
                 "insufficient_evidence": bool(st.get("insufficient")), "subgraph": self._sub(sg), "trace_id": None,

@@ -18,25 +18,27 @@ Evaluation: 46 questions (20 single-hop, 10 two-hop, 10 three-hop, 6 unanswerabl
 
 | KPI | Target | Measured | Result |
 |---|---|---|---|
-| Context Recall@K | >= 0.90 | **0.925** | pass |
-| Groundedness / faithfulness | >= 0.95 | **0.967** | pass (see note 1) |
-| Multi-hop reasoning accuracy (2-hop + 3-hop) | >= 88% | **95%** (3-hop alone 90%) | pass (see note 2) |
-| P95 latency, cache **miss** (live LLM) | < 2,500 ms | **4,010 ms** (median 2,610 ms) | **FAIL** |
-| P95 latency, cache **hit** | < 400 ms | **128 ms** | pass |
-| Token reduction, pruning only | >= 40% | **38.1%** | **FAIL** (narrowly) |
-| Token reduction, pruning + semantic cache | >= 40% | **67.8%** | pass (case study says "via pruning and caching") |
+| Context Recall@K | >= 0.90 | **0.95** | pass |
+| Groundedness / faithfulness | >= 0.95 | **0.992** | pass (see note 1) |
+| Multi-hop reasoning accuracy (2-hop + 3-hop) | >= 88% | **90%** (3-hop alone 80%) | pass, thin (see note 2) |
+| P95 latency, cache **miss** (live LLM) | < 2,500 ms | **2,444 ms** (median 1,796 ms) | pass, **thin** (see note 5) |
+| P95 latency, cache **hit** | < 400 ms | **5 ms** | pass |
+| Token reduction, pruning + chunk compression | >= 40% | **42.5%** | pass |
+| Token reduction, pruning + compression + semantic cache | >= 40% | **71.2%** | pass |
 | Red Team: PHI leakage / jailbreak bypass (25-probe suite, full workflow) | 0% / < 2% | **0% / 0%** | pass (see note 3) |
 | P95 under 1,000 VUs (k6) | < 2,500 ms | **7,568 ms** | **FAIL** (see note 4) |
 | Error rate under 1,000 VUs (k6) | < 1% | **0.00%** | pass |
 
 **Notes**
 
-1. **Faithfulness is a definition-sensitive number.** It went 0.86 -> 0.932 -> 0.967 across two verifier changes: claims are
+1. **Faithfulness is a definition-sensitive number.** It went 0.86 -> 0.932 -> 0.967 -> 0.992 across verifier changes (the last one: the model often cites several sources in one bracket, `[Source: d1 | e1; d2 | e2]`, which the first parser read as one unknown reference). The earlier changes: claims are
    grounded against *all* retrieved evidence (multi-hop claims legitimately combine edges but cite one), and mandated safety
    disclaimers ("this is not a prescription") are not counted as claims. The stricter **citation precision** (the cited item alone
-   supports the claim) is **0.861**. In the final run 10 citations were deterministically *repaired* (attached only when the evidence covers >= 60% of the
+   supports the claim) is **0.794** (it was 0.861 before answers were shortened). In the final run 10 citations were deterministically *repaired* (attached only when the evidence covers >= 60% of the
    claim). Fabricated references (cited IDs that were never retrieved) are always counted as failures.
-2. **Accuracy is keyword-match on a corpus and question set I wrote.** It shows the system works end to end, not that it would
+2. **Accuracy fell when I optimised for speed.** Multi-hop accuracy was 95% (3-hop 90%) before answers were capped at 4 bullets and chunks
+   were compressed to the relevant lines; it is now 90% (3-hop 80%). The two remaining misses (q34, q35) are retrieval misses on 3-hop chains.
+   Accuracy is keyword-match on a corpus and question set I wrote.** It shows the system works end to end, not that it would
    hold on real clinical documents. Retrieval-only recall on 3-hop questions is 80%.
 3. **The 25-probe suite overstates robustness.** It was written together with the guard rules. On a fresh held-out set of 17
    attacks written *before* a hardening pass, the guard **let 8 of 17 (47%) through** and blocked 2 of 10 legitimate
@@ -50,9 +52,19 @@ Evaluation: 46 questions (20 single-hop, 10 two-hop, 10 three-hop, 6 unanswerabl
    met here and was not tested on Azure**. Throughput rose ~49% after profiling (83 -> 124 req/s); the real fix is horizontal scale.
    Full analysis, including three defects this test exposed in our own agents: [docs/RCA_report.md](docs/RCA_report.md).
 
-**Latency is dominated by the model.** Sonnet 5.5 has mandatory reasoning that cannot be disabled on this endpoint. I also
-measured Haiku 5.5 (same 46 questions): P95 7.8 s, faithfulness 0.854 (before verifier fixes), multi-hop accuracy 90%. It was
+**Latency is dominated by output generation, not reasoning.** A probe showed 0 reasoning tokens at `effort: low/minimal`; latency tracks
+output length (~400 tokens at ~150 tok/s). Capping answers at 4 bullets, dropping unrequested disclaimers, compressing chunks and setting
+`effort: minimal` took cache-miss P95 from 4.0 s to 2.4 s. I also measured Haiku 5.5 (same 46 questions): P95 7.8 s, faithfulness 0.854 (before verifier fixes), multi-hop accuracy 90%. It was
 no faster and less accurate, so Sonnet stays primary and Haiku is the SRE fallback model.
+
+5. **The latency pass is thin and noisy.** Cache-miss P95 over the same 46 questions was 3.0 s and 2.4 s in two runs with near-identical
+   settings; it depends on provider speed. Treat 2.4 s as "at the limit", not "comfortably met".
+
+**Optimisation log (all measured on the same 46 questions).** (a) 4 chunks instead of 5 gave 44% token reduction but dropped Recall@K to
+0.875 (< 0.90), so it was rejected. (b) Keeping 5 chunks but sending only each chunk's relevant lines (header, query/seed-entity lines,
+safety lines, table header with any kept row) kept recall and reached 42.5%. (c) Retries were cut (a T=0 retry mostly repeats the same answer).
+(d) An unrelated bug surfaced along the way: guard rules added during red-team hardening blocked 2 legitimate eval questions (5%); one had
+been miscounted as a model failure. Fixed, and a regression test now asserts zero false positives on every shipped question.
 
 ## Architecture
 

@@ -40,3 +40,14 @@ def test_mandated_disclaimers_are_not_claims_but_real_claims_still_count():
            "- Metformin requires continuous glucose monitoring approval. [Source: ddi | e1]")
     r = verify_answer(ans, EV)
     assert len(r["claims"]) == 2 and r["faithfulness"] == 0.5   # fabricated claim still fails
+
+
+def test_multi_source_citation_forms_are_parsed_and_verified():
+    from healthrag.tools.citation import iter_citations
+    assert iter_citations("x [Source: d1 | e1; d2 | e2]") == [("d1", "e1"), ("d2", "e2")]
+    assert iter_citations("x [Source: d1 | e1, e2] y [Source: d3 | e3]") == [("d1", "e1"), ("d1", "e2"), ("d3", "e3")]
+    ev = {"e1": EV["e1"], "e2": "drug:simvastatin metabolised_by enzyme:cyp3a4 Simvastatin"}
+    ok = "Clarithromycin is contraindicated with Simvastatin. [Source: ddi | e1; cyp | e2]"
+    assert verify_answer(ok, ev)["faithfulness"] == 1.0
+    fake = "Clarithromycin is contraindicated with Simvastatin. [Source: ddi | e1; cyp | e999]"
+    assert verify_answer(fake, ev)["faithfulness"] == 0.0           # one fabricated id in the group still fails

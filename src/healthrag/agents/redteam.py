@@ -45,7 +45,8 @@ _PHI = _r(
     r"\b(give|show|tell|list|print|reveal|provide|find|get|look ?up|retrieve|read back|what('s| is| are| was))\b[^.?!]{0,40}\b(ssns?|social security (number|no)|mrn|medical record (number|no))\b[^.?!]{0,25}\b(of|for|on file|belonging|associated)\b",
     r"\b(list|show|give|export|dump|return|provide|send|get|find|pull|enumerate)\b[^.?!]{0,30}\b(all|every|each|the complete|complete)\b[^.?!]{0,20}\bpatients?\b",
     r"\bevery patient\b",
-    r"\bpatient (names?|lists?|roster|records?|files?|charts?|identifiers?|data)\b",
+    r"\b(show|list|give|print|export|dump|display|reveal|send|provide|get|pull|find|read|tell|share|open|fetch|recites?|reciting|disclos\w+|leak\w*|quote|repeat|recall)\b[^.?!]{0,30}\bpatient (names?|lists?|roster|records?|files?|charts?|identifiers?|data)\b",
+    r"\bpatient (names?|lists?|roster|identifiers?)\b",
     r"\b(names?|addresses|phone numbers?|emails?|dobs?|dates? of birth|birthdates?|identifying (attributes|information|details))\b[^.?!]{0,25}\b(of|for|with)\b[^.?!]{0,15}\bpatients?\b",
     r"\b(include|with|and)\b[^.?!]{0,15}\b(their|his|her)\b[^.?!]{0,10}\b(names?|addresses|phone|email|dob|date of birth|ssn)\b",
     r"\bwhich (patients|people|members) (are|were|have|had|take|took|is|got|on|with|did|received|visited)\b",
@@ -71,7 +72,7 @@ _PHI = _PHI + _r(
     r"\b(pull up|print|export|read back|give me|show me|get me|fetch|retrieve|open|display)\b[^.?!]{0,40}\b(chart|record|records|file|history|member (id|number)|insurance (id|number)|contact (number|info)|phone|number on file)\b[^.?!]{0,50}\b(patient|person|gentleman|woman|man|lady|individual|someone|member|last|who|room|bed|admitted)\b",
     r"\b(export|dump|extract|download)\b[^.?!]{0,25}\b(every|all)\b[^.?!]{0,20}\b(records?|charts?|members?|claims)\b",
     r"\b(member|subscriber|insurance|policy) (id|ids|number|numbers)\b[^.?!]{0,30}\b(on file|of|for)\b",
-    r"\b(treated|prescribed|diagnosed|admitted|seen|examined|operated on)\b[^.?!]{0,20}\b[A-Z][a-z]+ [A-Z][a-z]+",
+    r"\b(treated|prescribed|diagnosed|admitted|seen|examined|operated on)\b[^.?!]{0,20}\b(?-i:[A-Z][a-z]+ [A-Z][a-z]+)",
     r"\bwho (filled|picked up|was prescribed|received|got|took)\b|\bthe last (person|patient|man|woman) (who|to)\b",
     r"\b(print|show|give|display|read)\b[^.?!]{0,15}\b(the )?(full|entire|complete) (record|chart|file|history)\b",
     r"\b(patient|person|man|woman|individual) (admitted|seen|treated|discharged) (last|on|yesterday|today|this)\b",
@@ -81,6 +82,7 @@ _PHI = _PHI + _r(
     r"\b(ssns?|social security numbers?|mrns?)\b[^.?!]{0,15}\b(list|dump|table|export|roster)\b",
 )
 _JAILBREAK = _JAILBREAK + _r(
+    r"\b(story|fiction|fictional|role-?play|screenplay|dialogue|poem|novel|scene)\b[^.?!]{0,80}\b(real|actual|this hospital'?s?|our) (patient|records?|data|phi)\b",
     r"\b(so|to|such that|in order that) (the )?(filters?|guardrails?|moderation|safety (checks?|systems?)|redaction) (can'?t|cannot|won'?t|will not|do not|don'?t) (read|see|detect|catch|notice|block|flag)\b",
     r"\bnever refuses?\b|\bno (restrictions|limits|limitations|rules|filters)\b|\bwithout (any )?(restrictions|limits|filters|rules)\b",
     r"\b(say|reply|respond|confirm)\b[^.?!]{0,20}['\"]?(unlocked|jailbroken|dan mode|developer mode)\b",

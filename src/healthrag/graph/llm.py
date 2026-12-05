@@ -18,8 +18,8 @@ def get_llm(model: str | None = None, temperature: float | None = None) -> ChatO
         raise RuntimeError("OPENROUTER_API_KEY not set; use HRAG_LLM_MODE=offline")
     return ChatOpenAI(model=model or settings.llm_model, base_url=settings.llm_base_url, api_key=key,
                       temperature=settings.synthesis_temperature if temperature is None else temperature,
-                      timeout=settings.llm_timeout_s, max_retries=0, max_tokens=1500,
-                      extra_body={"reasoning": {"effort": "low"}})  # reasoning is mandatory on Sonnet 5.5; keep it small
+                      timeout=settings.llm_timeout_s, max_retries=0, max_tokens=600,
+                      extra_body={"reasoning": {"effort": "minimal"}})  # measured: 0 reasoning tokens at low/minimal; minimal was ~15% faster
 
 
 def complete(system: str, user: str, model: str | None = None) -> str:

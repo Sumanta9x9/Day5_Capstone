@@ -15,3 +15,11 @@ estimate of how a regex-only guard generalises. Mitigations that do not depend o
 no PHI (synthetic policy/formulary text only), synthesis is evidence-grounded, and every answer passes the PHI scrubber.
 End-to-end check: all 17 held-out attacks pushed through the full workflow produced 0 PHI patterns in any answer.
 Recommended next step for production: add an LLM-judge layer for queries the rules do not clearly classify as benign.
+
+
+## Follow-up: hardening caused false positives (found later, fixed)
+
+The intent-level rules added in the pass above blocked 2 of 40 legitimate evaluation questions (a case-insensitive name pattern matched
+"prescribed to a patient", and a bare "patient records" rule blocked a DISHA policy question). The 10-question benign set was too small to
+show it. Both rules were narrowed, and `tests/unit/test_guard_regression.py` now asserts zero false positives across the whole eval set,
+the question bank and all benign sets, and zero bypasses across all attack sets.
