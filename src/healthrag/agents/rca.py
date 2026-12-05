@@ -94,6 +94,20 @@ def _score_hypotheses(f: dict, kind: str) -> list[dict]:
         f"{f['n429']} rate-limit and {f['ncosmos']} datastore throttle errors in window.",
         0.05 + 0.1 * min(f["n429"] + f["ncosmos"], 5),
         "switch_fallback_model", {}, "Mitigate: switch to the fallback model.")
+    # --- MCP and query-plan evidence (read from traces) ---
+    add("H-mcp-timeout", "MCP tool timeouts or slow MCP calls stalling retrieval",
+        f"{f['mcp_errors']} MCP call errors/timeouts in window; MCP time averages {f['mcp_ms_avg']} ms (max {f['mcp_ms_max']} ms) "
+        f"of {f['retrieve_ms_avg']} ms retrieval.",
+        0.05 + (0.55 if f["mcp_errors"] >= 3 else 0.0) + (0.2 if (f["mcp_ms_max"] or 0) > 1000 else 0.0),
+        "serve_cache", {},
+        "Mitigate: keep serving cache while the MCP server recovers. Human action: switch HRAG_MCP_TRANSPORT to in-process, "
+        "restart the MCP server, raise its deadline or investigate its host.")
+    wide = (f["edges_scanned_avg"] or 0) > 150 and (f["plan_latency_corr"] or 0) > 0.5
+    add("H-wide-plan", "Wide query plans: traversal scans too many edges before pruning",
+        f"Average {f['edges_scanned_avg']} edges scanned for {f['edges_kept_avg']} kept; edges scanned vs retrieval latency "
+        f"correlation {f['plan_latency_corr']}.",
+        0.1 + (0.5 if wide else 0.0), "reduce_max_hops", {"to": 1},
+        "Mitigate: reduce max_hops to 1 so traversal scans fewer edges; consider lowering top-K per seed.")
     saturated = f["p95"] > settings.sre_p95_breach_ms and f["cache_hit_ratio"] >= 0.8 and f["errors"] == 0
     add("H-saturation", "Server saturation: requests queue for a free worker (cache hits are slow too)",
         f"P95 {f['p95']:.0f} ms vs budget {settings.sre_p95_breach_ms:.0f} ms while cache hit ratio is {f['cache_hit_ratio']:.2f} "
@@ -115,8 +129,13 @@ def _score_hypotheses(f: dict, kind: str) -> list[dict]:
 
 class RCAAgent:
     def __init__(self, store: TelemetryStore, runbook: Runbook | None = None,
-                 proposals_path: Path | str | None = None, llm_enrich: bool | None = None) -> None:
+                 proposals_path: Path | str | None = None, llm_enrich: bool | None = None,
+                 evidence_reader=None) -> None:
+        """``evidence_reader(n) -> list[trace]`` reads evidence through the MCP telemetry-store tool (wired in the API
+        service); without it, or if the MCP call fails, RCA reads the store directly and says so in the report."""
         self.store = store
+        self.evidence_reader = evidence_reader
+        self.evidence_source = "direct store"
         self.runbook = runbook or default_runbook
         self.proposals = ProposalStore(Path(proposals_path) if proposals_path
                                        else Path(store.db_path).with_name("proposals.json"))
@@ -132,7 +151,15 @@ class RCAAgent:
         # Reconstruct the window AROUND the incident (the most recent traces at or before it opened), not whatever is
         # recent now: by the time RCA runs, the failure may be over.
         its = float(incident.get("ts") or 0)
-        pool = self.store.recent_traces(5000)
+        pool = None
+        if self.evidence_reader is not None:
+            try:
+                pool = self.evidence_reader(5000)
+                self.evidence_source = "mcp-telemetry-store"
+            except Exception as e:  # noqa: BLE001  the MCP read itself failed: that is evidence too
+                self.evidence_source = f"direct store (MCP read failed: {type(e).__name__})"
+        if pool is None:
+            pool = self.store.recent_traces(5000)
         before = [t for t in pool if float(t.get("ts", 0)) <= its + 1.0] if its else pool
         traces = (before or pool)[: settings.sre_window]
         f = self._features(traces)
@@ -171,7 +198,28 @@ class RCAAgent:
                 "anomalous": sum(1 for t in traces if t.get("anomaly")),
                 "n429": sum(1 for t in traces if is_rate_limit(t)),
                 "ncosmos": sum(1 for t in traces if is_cosmos_throttle(t)),
-                "avg_hops": round(sum(hops) / len(hops), 2) if hops else None, "n": len(traces)}
+                "avg_hops": round(sum(hops) / len(hops), 2) if hops else None, "n": len(traces),
+                **RCAAgent._plan_features(traces)}
+
+    @staticmethod
+    def _plan_features(traces: list[dict]) -> dict:
+        plans = [(t["plan"], (t.get("stage_ms") or {})) for t in traces if isinstance(t.get("plan"), dict)]
+        avg = lambda xs: round(sum(xs) / len(xs), 1) if xs else None
+        scanned = [p["edges_scanned"] for p, _ in plans]
+        rets = [sm.get("retrieve") for _, sm in plans]
+        mcp = [sm.get("mcp") for _, sm in plans if sm.get("mcp") is not None]
+        pairs = [(p["edges_scanned"], sm["retrieve"]) for p, sm in plans if sm.get("retrieve") is not None]
+        corr = None
+        if len(pairs) >= 5:
+            xs, ys = [a for a, _ in pairs], [b for _, b in pairs]
+            mx, my = sum(xs) / len(xs), sum(ys) / len(ys)
+            sx = sum((x - mx) ** 2 for x in xs) ** 0.5
+            sy = sum((y - my) ** 2 for y in ys) ** 0.5
+            corr = round(sum((x - mx) * (y - my) for x, y in pairs) / (sx * sy), 2) if sx and sy else 0.0
+        return {"edges_scanned_avg": avg(scanned), "edges_kept_avg": avg([p["edges_kept"] for p, _ in plans]),
+                "retrieve_ms_avg": avg([r for r in rets if r is not None]), "mcp_ms_avg": avg(mcp),
+                "mcp_ms_max": max(mcp) if mcp else None, "plan_latency_corr": corr,
+                "mcp_errors": sum(1 for p, _ in plans if p.get("mcp_error"))}
 
     @staticmethod
     def _evidence_refs(hid: str, traces: list[dict]) -> dict:
@@ -181,6 +229,11 @@ class RCAAgent:
             pick = sorted(traces, key=lambda t: -float(t.get("latency_ms", 0)))
         elif hid == "H-provider-pressure":
             pick = [t for t in traces if t.get("error")]
+        elif hid == "H-mcp-timeout":
+            pick = sorted([t for t in traces if isinstance(t.get("plan"), dict)],
+                          key=lambda t: (not t["plan"].get("mcp_error"), -(t.get("stage_ms") or {}).get("mcp", 0)))
+        elif hid == "H-wide-plan":
+            pick = sorted([t for t in traces if isinstance(t.get("plan"), dict)], key=lambda t: -t["plan"]["edges_scanned"])
         elif hid == "H-stale-cache":
             pick = [t for t in traces if t.get("cache_hit")]
         elif hid == "H-grounding":
@@ -201,6 +254,13 @@ class RCAAgent:
         ev = [f"- Window: {f['n']} traces; recall proxy {f['recall']}, faithfulness {f['faith']}, "
               f"P95 {f['p95']:.0f} ms, cache hit {f['cache_hit_ratio']:.2f}, errors {f['errors']}, "
               f"429s {f['n429']}, datastore throttles {f['ncosmos']}"]
+        ev.append(f"- Evidence read via: {self.evidence_source}")
+        if f.get("edges_scanned_avg") is not None:
+            ev.append(f"- Query plans: {f['edges_scanned_avg']} edges scanned / {f['edges_kept_avg']} kept on average; "
+                      f"edges-vs-retrieval-latency correlation {f['plan_latency_corr']}; MCP {f['mcp_ms_avg']} ms avg, "
+                      f"{f['mcp_ms_max']} ms max, {f['mcp_errors']} MCP errors/timeouts")
+        if inc.get("remediation_ineffective"):
+            ev.append(f"- SRE's runbook remediation was applied but did NOT recover the SLO ({(inc.get('recovery') or {}).get('detail')})")
         ev += [f"- {h['id']}: traces {', '.join(h['evidence']['trace_ids']) or 'n/a'}" for h in hyps[:3]]
         hy = [f"{i}. **{h['title']}** (confidence {h['score']}): {h['rationale']}" for i, h in enumerate(hyps, 1)]
         return "\n".join([

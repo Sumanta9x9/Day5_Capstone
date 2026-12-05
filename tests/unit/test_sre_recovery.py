@@ -97,3 +97,53 @@ def test_kpi_snapshot_roundtrip_survives_reset(tmp_path):
     store.add_snapshot("eval", {"recall_at_k": 0.95})
     store.reset()
     assert store.latest_snapshot("eval")["recall_at_k"] == 0.95
+
+
+# ---- RCA: MCP evidence, query plans and MCP timeouts ----
+def _plan_trace(store, i, edges, retrieve_ms, mcp_ms=5.0, mcp_error=None):
+    store.add_trace({"trace_id": f"p{i}", "ts": 900.0 + i, "ok": True, "latency_ms": 100 + retrieve_ms,
+                     "stage_ms": {"retrieve": retrieve_ms, "mcp": mcp_ms},
+                     "plan": {"seeds": 4, "hops": 2, "edges_scanned": edges, "edges_kept": 15, "chunks": 5, "mcp_error": mcp_error}})
+
+
+def test_rca_flags_wide_plan_and_reads_via_mcp(tmp_path):
+    from healthrag.agents.rca import RCAAgent
+    store = TelemetryStore(tmp_path / "t.db")
+    for i in range(12):
+        _plan_trace(store, i, edges=100 + 40 * i, retrieve_ms=50 + 30 * i)  # latency rises with edges scanned
+    calls = []
+    rca = RCAAgent(store, Runbook(tmp_path / "rb.json"), tmp_path / "p.json", llm_enrich=False,
+                   evidence_reader=lambda n: calls.append(n) or store.recent_traces(n))
+    iid = store.add_incident("latency_spike", "high", {"agent_path": ["Observability"], "audit": []})
+    out = rca.investigate(store.get_incident(iid))
+    assert calls and rca.evidence_source == "mcp-telemetry-store"
+    assert out["hypotheses"][0]["id"] in ("H-wide-plan", "H-latency-load")
+    assert any(h["id"] == "H-wide-plan" and h["score"] >= 0.6 for h in out["hypotheses"])
+    assert "Query plans:" in out["report_md"]
+
+
+def test_rca_flags_mcp_timeouts_and_survives_failed_mcp_read(tmp_path):
+    from healthrag.agents.rca import RCAAgent
+    store = TelemetryStore(tmp_path / "t.db")
+    for i in range(8):
+        _plan_trace(store, i, edges=40, retrieve_ms=1500, mcp_ms=5000.0, mcp_error="MCPTimeout")
+
+    def broken(n):
+        raise RuntimeError("mcp down")
+    rca = RCAAgent(store, Runbook(tmp_path / "rb.json"), tmp_path / "p.json", llm_enrich=False, evidence_reader=broken)
+    iid = store.add_incident("latency_spike", "high", {"agent_path": ["Observability"], "audit": []})
+    out = rca.investigate(store.get_incident(iid))
+    assert out["hypotheses"][0]["id"] == "H-mcp-timeout"
+    assert "MCP read failed" in rca.evidence_source
+
+
+def test_gateway_deadline_raises_and_is_recorded():
+    import pytest
+    from healthrag.mcp_servers.gateway import MCPGateway, MCPTimeout
+    gw = MCPGateway(timeout_s=0.05)
+    gw.inject_fault(delay_s=1.0)
+    with pytest.raises(MCPTimeout):
+        gw.call("clinical-terminology", "lookup_code", term="warfarin")
+    assert "MCPTimeout" in gw.calls[-1]["error"]
+    gw.clear_fault()
+    assert gw.call("clinical-terminology", "lookup_code", term="warfarin")["entity_id"]

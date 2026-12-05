@@ -19,6 +19,7 @@ from ..agents.sre import SREAgent
 from ..config import ROOT, settings
 from ..graph.llm import LLMRateLimited
 from ..graph.workflow import Engine
+from ..mcp_servers.gateway import gateway
 
 
 class Service:
@@ -27,7 +28,8 @@ class Service:
         self.runbook = Runbook()
         self.obs = ObservabilityAgent(self.telemetry)
         self.sre = SREAgent(self.telemetry, self.runbook, runtime)
-        self.rca = RCAAgent(self.telemetry, self.runbook)
+        self.rca = RCAAgent(self.telemetry, self.runbook,
+                            evidence_reader=lambda n: gateway.call("telemetry-store", "recent_traces", n=n)["traces"])
         self.engine = Engine()
         self._in_flight = 0
         self._n = 0
