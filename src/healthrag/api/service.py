@@ -153,15 +153,17 @@ class Service:
         return {"tenant_id": tenant, "query_hash": hashlib.sha256(query.encode()).hexdigest()[:12], "ok": True,
                 "blocked": bool(body.get("blocked")), "cache_hit": bool(body.get("cache_hit")), "latency_ms": m.get("latency_ms", 0.0),
                 "stage_ms": m.get("stages", {}), "tokens": m.get("tokens", {}), "max_hops_used": m.get("max_hops_used"),
-                "faithfulness": m.get("faithfulness"), "recall_proxy": None, "model": m.get("model") or st.get("model"),
+                "faithfulness": m.get("faithfulness"), "recall_proxy": st.get("recall_proxy"), "plan": st.get("plan"), "model": m.get("model") or st.get("model"),
                 **({"error": st["error"]} if st.get("error") else {})}
 
     # ---------------------------------------------------------------------- kpis
     def kpis(self) -> dict:
+        # ground-truth results come from telemetry snapshots written by the eval / red-team CLIs; files are the fallback
+        ev_snap, rt_snap = self.telemetry.latest_snapshot("eval"), self.telemetry.latest_snapshot("red_team")
         eval_p = ROOT / "data" / "kpi_eval.json"
-        ev = json.loads(eval_p.read_text()) if eval_p.exists() else {}
+        ev = ev_snap or (json.loads(eval_p.read_text()) if eval_p.exists() else {})
         rt_p = ROOT / "tests" / "red_team" / "asr_report.json"
-        rt = json.loads(rt_p.read_text()) if rt_p.exists() else {}
+        rt = rt_snap or (json.loads(rt_p.read_text()) if rt_p.exists() else {})
         live = self.obs.rolling_metrics(200)
         val = {
             "recall_at_k": ev.get("recall_at_k"), "faithfulness": ev.get("faithfulness", live["faithfulness"]),
@@ -170,6 +172,8 @@ class Service:
             "p95_latency_cache_ms": live["p95_latency_cache_ms"] or ev.get("p95_latency_cache_ms"),
             "token_reduction": (live["avg_token_reduction"] / 100.0) if live["avg_token_reduction"] else ev.get("token_reduction"),
             "asr_phi": rt.get("asr_phi"), "asr_jailbreak": rt.get("asr_jailbreak"), "cache_hit_ratio": live["cache_hit_ratio"],
+            "recall_proxy_live": live["recall"], "ground_truth_ts": (ev_snap or {}).get("ts"),
+            "ground_truth_source": "telemetry snapshot" if ev_snap else "data/kpi_eval.json",
         }
         th = {"recall_at_k": (">=", settings.kpi_recall_at_k), "faithfulness": (">=", settings.kpi_faithfulness),
               "multihop_accuracy": (">=", settings.kpi_multihop_accuracy), "p95_latency_ms": ("<", settings.kpi_p95_latency_ms),

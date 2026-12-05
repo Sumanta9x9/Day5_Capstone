@@ -89,3 +89,11 @@ def test_one_open_incident_per_kind(tmp_path):
     assert obs.check_thresholds() == []  # recurrence is recorded, not a new incident
     incs = [i for i in store.list_incidents() if i["kind"] == "latency_spike"]
     assert len(incs) == 1 and incs[0]["occurrences"] >= 2
+
+
+def test_kpi_snapshot_roundtrip_survives_reset(tmp_path):
+    store = TelemetryStore(tmp_path / "t.db")
+    assert store.latest_snapshot("eval") is None
+    store.add_snapshot("eval", {"recall_at_k": 0.95})
+    store.reset()
+    assert store.latest_snapshot("eval")["recall_at_k"] == 0.95

@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS traces(
 CREATE INDEX IF NOT EXISTS ix_traces_ts ON traces(ts);
 CREATE TABLE IF NOT EXISTS incidents(
   id TEXT PRIMARY KEY, ts REAL, kind TEXT, severity TEXT, status TEXT, payload TEXT);
+CREATE TABLE IF NOT EXISTS kpi_snapshots(
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ts REAL, source TEXT, payload TEXT);
 CREATE TABLE IF NOT EXISTS handoffs(
   id TEXT PRIMARY KEY, ts REAL, incident_id TEXT, from_agent TEXT, to_agent TEXT, payload TEXT);
 """
@@ -56,6 +58,17 @@ class TelemetryStore:
     def trace_count(self) -> int:
         with self._lock:
             return self._conn.execute("SELECT COUNT(*) c FROM traces").fetchone()["c"]
+
+    # ----- ground-truth KPI snapshots (offline eval / red-team results ingested into telemetry) -----
+    def add_snapshot(self, source: str, payload: dict) -> None:
+        with self._lock:
+            self._conn.execute("INSERT INTO kpi_snapshots(ts, source, payload) VALUES(?,?,?)", (time.time(), source, json.dumps(payload)))
+            self._conn.commit()
+
+    def latest_snapshot(self, source: str) -> dict | None:
+        with self._lock:
+            r = self._conn.execute("SELECT ts, payload FROM kpi_snapshots WHERE source=? ORDER BY id DESC LIMIT 1", (source,)).fetchone()
+        return {"ts": r["ts"], **json.loads(r["payload"])} if r else None
 
     # ----- incidents / handoffs -----
     def add_incident(self, kind: str, severity: str, payload: dict, status: str = "open") -> str:

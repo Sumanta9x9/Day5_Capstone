@@ -82,6 +82,9 @@ def main() -> None:
            "citations_repaired_total": sum(r.get("repaired", 0) for r in ok1), "failed": [r for r in rows if "failed" in r],
            "rows": rows}
     Path(ROOT / a.out).write_text(json.dumps(out, indent=1))
+    if not a.sample and not a.model:  # a full default-model run is the ground truth the dashboard should show
+        from healthrag.adapters.telemetry import TelemetryStore
+        TelemetryStore().add_snapshot("eval", {k: v for k, v in out.items() if k != "rows"})
     print(json.dumps({k: v for k, v in out.items() if k != "rows"}, indent=1))
 
 

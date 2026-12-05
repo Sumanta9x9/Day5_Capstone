@@ -48,6 +48,8 @@ class QState(TypedDict, total=False):
     insufficient: bool
     tokens: dict
     stage_ms: dict
+    recall_proxy: float
+    plan: dict
     phi_findings: list
     error: str
     model: str
@@ -92,13 +94,27 @@ class Engine:
     def n_retrieve(self, s: QState) -> QState:
         t0 = time.perf_counter()
         hops = s.get("max_hops") or runtime.max_hops
-        # MCP: canonicalise entities through the terminology server (traced), then traverse locally for speed
-        gateway.call("clinical-terminology", "lookup_code", term=s["query"].split()[0])
+        # MCP: canonicalise entities through the terminology server (traced and timed separately)
+        tm = time.perf_counter()
+        mcp_err = None
+        try:
+            gateway.call("clinical-terminology", "lookup_code", term=s["query"].split()[0])
+        except Exception as e:  # noqa: BLE001  a failed terminology lookup must not fail the query; record it
+            mcp_err = f"{type(e).__name__}"
+        mcp_ms = round((time.perf_counter() - tm) * 1000, 1)
         sg = retrieve(self.store, s["tenant"], s["query"], s["qvec"], max_hops=hops)
         top = self.store.vector_search(s["tenant"], "chunk", s["qvec"], k=1)
-        weak = (not top or top[0][1] < MIN_EVIDENCE_SIM) and not _named(s["query"], sg)
+        named = _named_ids(s["query"])
+        weak = (not top or top[0][1] < MIN_EVIDENCE_SIM) and not named
+        # live recall PROXY (no gold labels at serving time): share of entities named in the question that the retrieved
+        # subgraph contains; with none named, the top chunk's similarity. Ground-truth Recall@K comes from the offline eval.
+        proxy = (sum(1 for e in named if e in sg.entities) / len(named)) if named else (float(top[0][1]) if top else 0.0)
+        plan = {"seeds": len(sg.seeds), "hops": hops, "edges_scanned": len(sg.raw_edges), "edges_kept": len(sg.edges),
+                "chunks": len(sg.chunks), "mcp_error": mcp_err}
+        sm = self._t(s, "retrieve", t0)
+        sm["mcp"] = mcp_ms
         return {"sg": sg, "insufficient": bool(weak) or not sg.edges and not sg.chunks, "max_hops": hops,
-                "stage_ms": self._t(s, "retrieve", t0)}
+                "stage_ms": sm, "recall_proxy": round(min(1.0, proxy), 3), "plan": plan}
 
     def n_synthesize(self, s: QState) -> QState:
         t0 = time.perf_counter()
@@ -212,9 +228,13 @@ def doc_of(sg: Subgraph) -> dict[str, str]:
     return d
 
 
-def _named(query: str, sg: Subgraph) -> bool:
+def _named_ids(query: str) -> list[str]:
     from ..pipeline.normalize import default_resolver
-    return bool(default_resolver().resolve_all(query))
+    return list(default_resolver().resolve_all(query))
+
+
+def _named(query: str, sg: Subgraph) -> bool:
+    return bool(_named_ids(query))
 
 
 def _offline_answer(sg: Subgraph) -> str:
