@@ -11,10 +11,11 @@ installed editable (`pip install -e .`). Secrets live in `.env` (gitignored): `O
 HRAG_LLM_MODE=offline python -m healthrag.pipeline.ingest --rebuild   # builds data/graph.db + data/index (gitignored, ~80 s)
 uvicorn healthrag.api.main:app --port 8010                            # serves API + ui/dist. NOT 8000: it is used by an unrelated process
 (cd ui && npm run build)                                              # Vite -> ui/dist
-python -m pytest tests/unit -q                                        # 38 tests; one test: pytest tests/unit/test_citation.py::test_name
+python -m pytest tests/unit -q                                        # ~120 tests (~60 s); one test: pytest tests/unit/test_citation.py::test_name
 python tests/eval/run_eval.py [--model M] [--sample N] [--out F]      # live KPI eval, writes data/kpi_eval.json (~5 min, spends credits)
 python tests/red_team/run_suite.py ; python tests/red_team/run_heldout.py
-~/tools/k6 run tests/load/k6_stress_test.js                           # k6 binary lives outside the repo; start the server with HRAG_LOAD_TEST_MODE=true HRAG_LLM_MODE=offline
+~/tools/k6 run tests/load/k6_stress_test.js                           # k6 binary lives outside the repo; start the server with HRAG_LOAD_TEST_MODE=true HRAG_LLM_MODE=offline (add `--workers 3` for the capacity result)
+tests/load/run_jmeter_safe.sh /tmp/jm -JPORT=8010 -JTHREADS=50 -JDURATION=600   # JMeter 5.6.3 in ~/tools; headless, capped heap, RAM watchdog. Never run the JMeter GUI on this VM
 python -m healthrag.optimize.codegraph [who-imports <module>]         # AST dependency map -> docs/codegraph.json
 ```
 
@@ -23,7 +24,11 @@ Gotchas learned the hard way:
 - `mcp` is 2.x: use `from mcp.server.mcpserver import MCPServer` (not `FastMCP`).
 - Sonnet 5.5 on OpenRouter has mandatory reasoning that counts against `max_tokens`; `llm.py` sets `reasoning.effort=low` and `max_tokens=1500`.
 - LangGraph silently drops state keys not declared in `QState` (workflow.py).
-- JMeter is intentionally NOT run (`tests/load/jmeter_plan.jmx` is committed only). Do not claim JMeter results.
+- JMeter results exist only for the cache-path endurance run (`tests/load/JMETER_RESULTS.md`); autoscaling/RU/Redis checks are Azure-only and untested. Always run it via `run_jmeter_safe.sh`.
+- SRE never marks a real incident `resolved` on action alone: `mitigating` -> re-measure -> `resolved` | `escalated_rca` (remediation ineffective). Injected demo incidents are state-check only.
+- The SRE gate and Observability are nodes of the query graph (injected via `Hooks`); the SRE->RCA->human loop is `graph/incident_graph.py` (checkpointed `interrupt()`); `/api/dag` is read from `get_graph()`. Cache hits take a fast path that runs the same node functions without the LangGraph scheduler (equivalence tested).
+- Config knobs added: `HRAG_RU_PER_SECOND` (datastore throttle sim), `HRAG_AGENTIC_MODE` (off|multihop|always), `HRAG_MCP_TRANSPORT` (stdio default in live mode, inproc offline), `HRAG_INTENT_BOOST`, `HRAG_COMMUNITY_SEEDS`.
+- A schema/index change needs `HRAG_LLM_MODE=offline python -m healthrag.pipeline.ingest --rebuild` (~100 s); stop the API first.
 - Latency must be measured from request arrival (queue wait included), or the SRE agent cannot see saturation.
 
 ## Standing decisions (from the user, not in the case study)
