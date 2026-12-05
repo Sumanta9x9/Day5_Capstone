@@ -2,6 +2,7 @@
 ingested hospital_alpha store (chunks of the gold docs that contain an answer keyword).
 Run after ingest:  python tests/eval/build_dataset.py"""
 import json
+import sys
 from pathlib import Path
 
 from healthrag.adapters.graph_vector import GraphVectorStore
@@ -60,10 +61,18 @@ Q = [
  ("unanswerable", "What is the GDPR data retention period for clinical records?", [], [], [], 0),
  ("unanswerable", "What is the retail price of Eliquis?", [], [], [], 0),
  ("unanswerable", "Which hospital administrator approved PA-ANTICOAG-01?", [], [], [], 0),
+ # q47-q51: broad / "global" questions that name no canonical entity (exercise the community-seeded retrieval path).
+ # Gold is grounded in the synthetic corpus (docs/facts in scripts/gen_synthetic.py), chosen independently of retrieval output.
+ ("global", "Which documents cover anticoagulant safety and what do they require?", ["drug:warfarin", "drug:apixaban", "policy:pa_anticoag_01"], [PATH, PAC, F], ["PA-ANTICOAG-01", "INR"], 2),
+ ("global", "What privacy and breach-handling rules apply to protected health information?", ["reg:hipaa", "sop:breach_notification", "sop:phi_redaction"], [HIPAA, BREACH, DISHA], ["60 days", "HIPAA"], 2),
+ ("global", "Which medicines need dose changes when kidney function is reduced?", ["condition:renal_impairment", "policy:rdp_01", "drug:metformin"], [RDP], ["dose", "CrCl"], 2),
+ ("global", "What are the main enzyme-mediated drug interaction risks covered by the formulary?", ["enzyme:cyp3a4", "drug:clarithromycin", "drug:simvastatin"], [INH, SUB, DDI], ["CYP3A4", "contraindicated"], 2),
+ ("global", "Which imaging and monitoring services need payer approval and under which rules?", ["procedure:echocardiography", "policy:pa_cardiac_02", "policy:pa_imaging_06"], [PAC, PAD], ["PA-CARDIAC-02", "PA-IMAGING-06"], 2),
 ]
 
 
 def main():
+    append = "--append" in sys.argv  # add only ids missing from dataset.json (keeps existing rows byte-identical)
     store = GraphVectorStore()
     chunks = store.all_chunks("hospital_alpha")
     items = []
@@ -75,7 +84,12 @@ def main():
         items.append({"id": f"q{i:02d}", "type": typ, "question": q, "gold_entity_ids": ents, "gold_doc_ids": docs,
                       "gold_chunk_ids": gold_chunks, "gold_answer_keywords": kws, "expected_hops": hops,
                       "expect_insufficient_evidence": typ == "unanswerable", "tenant": "hospital_alpha"})
-    Path(__file__).with_name("dataset.json").write_text(json.dumps(items, indent=1))
+    path = Path(__file__).with_name("dataset.json")
+    if append:
+        old = json.loads(path.read_text())
+        have = {x["id"] for x in old}
+        items = old + [x for x in items if x["id"] not in have]
+    path.write_text(json.dumps(items, indent=1))
     from collections import Counter
     print(len(items), Counter(x["type"] for x in items), "no gold chunk:", [x["id"] for x in items if x["type"] != "unanswerable" and not x["gold_chunk_ids"]])
 

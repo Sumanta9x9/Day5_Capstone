@@ -19,6 +19,7 @@ from .chunk import chunk_markdown
 from .embed import Embedder
 from .extract import extract_triples
 from .index import write_graph
+from .loaders import SUPPORTED, load_document, render_json_doc  # noqa: F401  (render_json_doc re-exported)
 from .normalize import Resolver, default_resolver
 
 log = logging.getLogger(__name__)
@@ -43,41 +44,14 @@ def upload_synthetic(tenant: str, blob: LocalBlobStore, synthetic_dir: Path | No
     return names
 
 
-def render_json_doc(name: str, raw: bytes) -> str:
-    """FHIR-style JSON -> markdown text (headed sections of sentences) so it chunks like other docs."""
-    obj = json.loads(raw)
-    lines = [f"# {Path(name).stem.replace('_', ' ').title()}", ""]
-
-    def strings(o, key=""):
-        if isinstance(o, dict):
-            for k, v in o.items():
-                if k in ("resourceType", "id", "system"):
-                    continue
-                yield from strings(v, k)
-        elif isinstance(o, list):
-            for v in o:
-                yield from strings(v, key)
-        elif isinstance(o, str):
-            yield key, o
-
-    for ent in obj.get("entry", [obj]):
-        res = ent.get("resource", ent)
-        items = list(strings(res))
-        title = next((v for k, v in items if k in ("title", "display")), res.get("id", "resource"))
-        lines += [f"## {res.get('resourceType', 'Resource')}: {title}", ""]
-        for k, v in items:
-            lines.append(v if v.endswith(".") else f"{k}: {v}.")
-        lines.append("")
-    return "\n".join(lines)
-
-
 def load_docs(tenant: str, blob: LocalBlobStore) -> dict[str, str]:
     docs = {}
     for n in blob.list(tenant):
-        if n in SKIP_DOCS or not n.endswith((".md", ".json")):
+        if n in SKIP_DOCS or not n.lower().endswith(SUPPORTED):
             continue
-        raw = blob.get(tenant, n)
-        docs[Path(n).stem] = render_json_doc(n, raw) if n.endswith(".json") else raw.decode()
+        stem = Path(n).stem
+        doc_id = stem if stem not in docs else f"{stem}_{Path(n).suffix.lstrip('.').lower()}"  # same stem, other format
+        docs[doc_id] = load_document(n, blob.get(tenant, n))
     return docs
 
 

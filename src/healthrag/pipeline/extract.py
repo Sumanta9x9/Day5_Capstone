@@ -22,6 +22,9 @@ log = logging.getLogger(__name__)
 RELATIONS = ("inhibits", "metabolised_by", "contraindicated_with", "interacts_with",
              "requires_dose_adjustment", "requires_prior_auth", "governed_by", "treats",
              "monitored_by", "applies_to", "has_code")
+# Relations the LLM may emit. has_code is excluded: codes are alias data resolved to the entity itself (a code resolves to
+# its own head, so a has_code triple is always a self-loop), and the offline extractor never produces it either.
+LIVE_RELATIONS = tuple(r for r in RELATIONS if r != "has_code")
 SYMMETRIC = {"contraindicated_with", "interacts_with"}
 # relation -> (allowed head types, allowed tail types)
 SIGNATURE = {
@@ -192,37 +195,149 @@ class OfflineExtractor:
                     add(a, rel, t, "sentence")
 
 
+# spelling/format variants an LLM may emit for the closed relation vocabulary (normalised before the vocabulary check)
+RELATION_ALIASES = {"metabolized_by": "metabolised_by", "is_metabolised_by": "metabolised_by", "is_metabolized_by": "metabolised_by",
+                    "substrate_of": "metabolised_by", "contraindicated": "contraindicated_with", "is_contraindicated_with": "contraindicated_with",
+                    "interacts": "interacts_with", "has_major_interaction_with": "interacts_with", "inhibitor_of": "inhibits",
+                    "requires_prior_authorization": "requires_prior_auth", "requires_prior_authorisation": "requires_prior_auth",
+                    "requires_dose_adjustment_in": "requires_dose_adjustment", "is_governed_by": "governed_by", "monitored_with": "monitored_by"}
+
+
+def normalize_relation(rel: object) -> str:
+    r = re.sub(r"[\s\-]+", "_", str(rel or "").strip().lower())
+    return RELATION_ALIASES.get(r, r)
+
+
+def _content_text(content) -> str:
+    """AIMessage.content may be a str or a list of content blocks (reasoning models); keep only the text."""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "".join(b if isinstance(b, str) else str(b.get("text", "")) for b in content if isinstance(b, (str, dict)))
+    return str(content)
+
+
+def _json_payload(raw: str):
+    """Parse the model output: plain JSON, ```json fenced JSON, or JSON embedded in prose. Raises ValueError otherwise."""
+    t = raw.strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", t, re.S)
+    if m:
+        t = m.group(1).strip()
+    try:
+        return json.loads(t)
+    except ValueError:
+        i, j = t.find("{"), t.rfind("}")
+        if 0 <= i < j:
+            return json.loads(t[i:j + 1])
+        raise
+
+
+def parse_live_response(raw: str, chunk: Chunk, resolver: Resolver) -> tuple[list[Triple], dict]:
+    """LLM text -> (valid triples, validity counters). Counters: non_json (chunk-level, 0/1), bad_schema (JSON but no
+    triples list), items, unknown_relation, unresolved_entity, signature_violation, self_loop, valid."""
+    st = {"recovered_json": 0, "non_json": 0, "bad_schema": 0, "items": 0, "unknown_relation": 0, "unresolved_entity": 0,
+          "signature_violation": 0, "self_loop": 0, "valid": 0}
+    try:
+        obj = _json_payload(raw)
+    except ValueError:
+        st["non_json"] = 1
+        return [], st
+    try:
+        json.loads(raw.strip())
+    except ValueError:
+        st["recovered_json"] = 1  # valid JSON only after stripping prose / code fences
+    items = obj.get("triples") if isinstance(obj, dict) else obj if isinstance(obj, list) else None
+    if not isinstance(items, list):
+        st["bad_schema"] = 1
+        return [], st
+    out: list[Triple] = []
+    for it in items:
+        st["items"] += 1
+        if not isinstance(it, dict):
+            st["bad_schema"] += 1
+            continue
+        rel = normalize_relation(it.get("relation"))
+        if rel not in LIVE_RELATIONS:
+            st["unknown_relation"] += 1
+            continue
+        h, t = resolver.resolve(str(it.get("head", ""))), resolver.resolve(str(it.get("tail", "")))
+        if not h or not t:
+            st["unresolved_entity"] += 1
+            continue
+        if h == t:
+            st["self_loop"] += 1
+            continue
+        hs, ts = SIGNATURE[rel]
+        if resolver.etype(h) not in hs or resolver.etype(t) not in ts:
+            st["signature_violation"] += 1
+            continue
+        out.append(Triple(h, rel, t, chunk.id, chunk.doc_id, "llm"))
+        st["valid"] += 1
+    return out, st
+
+
 class LiveExtractor:
-    """OpenRouter-backed extractor. Needs network + OPENROUTER_API_KEY; not exercised in tests."""
+    """OpenRouter-backed extractor. Needs network + OPENROUTER_API_KEY unless a ``completer`` (prompt -> raw text) is
+    injected, which is how tests/eval/live_extraction_eval.py replays cached responses offline."""
 
-    PROMPT = ("Extract knowledge-graph triples from the clinical text. Allowed relations: {rels}. "
-              "Use entity names exactly as written. Return JSON: "
+    PROMPT = ("You extract knowledge-graph triples from clinical text for a drug-safety and policy knowledge graph.\n"
+              "Allowed relations (head -> tail), use these exact strings only:\n{glossary}\n\n"
+              "Rules: use entity names exactly as written in the text (a brand or generic name is fine); take the head and tail "
+              "from the same sentence, table row or section; for table rows emit one triple per row; do not infer facts that are "
+              "not stated; do not emit a triple whose head or tail is not a drug, enzyme, condition, procedure, lab, policy rule, "
+              "SOP or regulation. If a section heading names the subject of a sentence, use it as the head. "
+              "Return ONLY JSON: "
               '{{"triples":[{{"head":"...","relation":"...","tail":"..."}}]}}.\n\nTEXT:\n{text}')
+    # original (never-run) prompt, kept so the v1 -> v2 improvement stays reproducible from the cached responses
+    PROMPT_V1 = ("Extract knowledge-graph triples from the clinical text. Allowed relations: {rels}. "
+                 "Use entity names exactly as written. Return JSON: "
+                 '{{"triples":[{{"head":"...","relation":"...","tail":"..."}}]}}.\n\nTEXT:\n{text}')
+    GLOSSARY = (
+        "- inhibits: Drug -> Enzyme (drug inhibits a CYP enzyme)\n"
+        "- metabolised_by: Drug -> Enzyme (the enzyme metabolises or activates the drug; the DRUG is the head)\n"
+        "- contraindicated_with: Drug -> Drug (only pairs stated as contraindicated / must not be co-prescribed; "
+        "a table row with Severity Contraindicated)\n"
+        "- interacts_with: Drug -> Drug (a pair stated as a major interaction, e.g. Severity Major; NOT contraindicated)\n"
+        "- requires_dose_adjustment: Drug -> Condition (the dose changes in that condition, e.g. renal impairment / eGFR / CrCl; "
+        "the tail is never a drug)\n"
+        "- requires_prior_auth: Drug or Procedure -> Policy (the prior authorization rule id, e.g. PA-ANTICOAG-01; "
+        "use this, not governed_by, for prior authorization)\n"
+        "- governed_by: Policy, SOP or Condition -> Policy, SOP or Regulation (what governs it, e.g. SOP-PRIV-01 governed_by HIPAA; "
+        "a prior authorization rule governed_by the SOP that governs its payer submissions)\n"
+        "- treats: Drug -> Condition\n"
+        "- monitored_by: Drug -> Lab (e.g. warfarin monitored_by INR)\n"
+        "- applies_to: Policy -> Condition or Procedure (the clinical condition or procedure a rule covers: in a rule table row, "
+        "the rule applies_to the condition named by its ICD-10 code and to the procedure named by its CPT code, not to the drug)")
 
-    def __init__(self, resolver: Resolver | None = None):
-        from langchain_openai import ChatOpenAI
+    def __init__(self, resolver: Resolver | None = None, completer=None):
         self.r = resolver or default_resolver()
+        self.stats = {k: 0 for k in ("non_json", "bad_schema", "items", "unknown_relation", "unresolved_entity",
+                                     "signature_violation", "self_loop", "valid", "chunks", "recovered_json")}
+        if completer is not None:
+            self._complete = completer
+            return
+        from langchain_openai import ChatOpenAI
         self.llm = ChatOpenAI(model=settings.llm_model, base_url=settings.llm_base_url,
                               api_key=os.environ["OPENROUTER_API_KEY"],
                               temperature=settings.extraction_temperature, timeout=settings.llm_timeout_s,
+                              max_tokens=4000, extra_body={"reasoning": {"effort": "minimal"}},  # reasoning tokens count against max_tokens
                               model_kwargs={"response_format": {"type": "json_object"}})
+        self._complete = lambda msg: _content_text(self.llm.invoke(msg).content)
+
+    @classmethod
+    def build_prompt(cls, chunk: Chunk, version: str = "v2") -> str:
+        if version == "v1":
+            return cls.PROMPT_V1.format(rels=", ".join(RELATIONS), text=chunk.text)
+        return cls.PROMPT.format(glossary=cls.GLOSSARY, text=chunk.text)
 
     def extract(self, chunk: Chunk) -> list[Triple]:
-        msg = self.PROMPT.format(rels=", ".join(RELATIONS), text=chunk.text)
-        raw = self.llm.invoke(msg).content
-        try:
-            items = json.loads(raw).get("triples", [])
-        except Exception:
+        raw = self._complete(self.build_prompt(chunk))
+        out, st = parse_live_response(raw, chunk, self.r)
+        self.stats["chunks"] += 1
+        for k, v in st.items():
+            self.stats[k] += v
+        if st["non_json"] or st["bad_schema"]:
             log.warning("live extractor returned invalid JSON for %s", chunk.id)
-            return []
-        out = []
-        for it in items:
-            rel = str(it.get("relation", "")).strip().lower()
-            h, t = self.r.resolve(str(it.get("head", ""))), self.r.resolve(str(it.get("tail", "")))
-            if rel in RELATIONS and h and t and h != t:
-                hs, ts = SIGNATURE[rel]
-                if self.r.etype(h) in hs and self.r.etype(t) in ts:
-                    out.append(Triple(h, rel, t, chunk.id, chunk.doc_id, "llm"))
         return out
 
 

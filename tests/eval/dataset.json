@@ -1015,5 +1015,141 @@
   "expected_hops": 0,
   "expect_insufficient_evidence": true,
   "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q47",
+  "type": "global",
+  "question": "Which documents cover anticoagulant safety and what do they require?",
+  "gold_entity_ids": [
+   "drug:warfarin",
+   "drug:apixaban",
+   "policy:pa_anticoag_01"
+  ],
+  "gold_doc_ids": [
+   "clinical_pathway_afib_anticoagulation",
+   "prior_auth_cardiac_anticoag",
+   "formulary_cardiovascular"
+  ],
+  "gold_chunk_ids": [
+   "clinical_pathway_afib_anticoagulation::c000",
+   "clinical_pathway_afib_anticoagulation::c001",
+   "formulary_cardiovascular::c001",
+   "formulary_cardiovascular::c002",
+   "prior_auth_cardiac_anticoag::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-ANTICOAG-01",
+   "INR"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q48",
+  "type": "global",
+  "question": "What privacy and breach-handling rules apply to protected health information?",
+  "gold_entity_ids": [
+   "reg:hipaa",
+   "sop:breach_notification",
+   "sop:phi_redaction"
+  ],
+  "gold_doc_ids": [
+   "hipaa_privacy_sop",
+   "breach_response_sop",
+   "disha_consent_sop"
+  ],
+  "gold_chunk_ids": [
+   "breach_response_sop::c000",
+   "hipaa_privacy_sop::c000",
+   "hipaa_privacy_sop::c001",
+   "hipaa_privacy_sop::c002",
+   "hipaa_privacy_sop::c003",
+   "hipaa_privacy_sop::c004"
+  ],
+  "gold_answer_keywords": [
+   "60 days",
+   "HIPAA"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q49",
+  "type": "global",
+  "question": "Which medicines need dose changes when kidney function is reduced?",
+  "gold_entity_ids": [
+   "condition:renal_impairment",
+   "policy:rdp_01",
+   "drug:metformin"
+  ],
+  "gold_doc_ids": [
+   "renal_dosing_policy"
+  ],
+  "gold_chunk_ids": [
+   "renal_dosing_policy::c000",
+   "renal_dosing_policy::c001"
+  ],
+  "gold_answer_keywords": [
+   "dose",
+   "CrCl"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q50",
+  "type": "global",
+  "question": "What are the main enzyme-mediated drug interaction risks covered by the formulary?",
+  "gold_entity_ids": [
+   "enzyme:cyp3a4",
+   "drug:clarithromycin",
+   "drug:simvastatin"
+  ],
+  "gold_doc_ids": [
+   "cyp450_inhibition_table",
+   "cyp450_substrate_table",
+   "ddi_contraindication_matrix"
+  ],
+  "gold_chunk_ids": [
+   "cyp450_inhibition_table::c000",
+   "cyp450_inhibition_table::c001",
+   "cyp450_substrate_table::c000",
+   "ddi_contraindication_matrix::c000"
+  ],
+  "gold_answer_keywords": [
+   "CYP3A4",
+   "contraindicated"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
+ },
+ {
+  "id": "q51",
+  "type": "global",
+  "question": "Which imaging and monitoring services need payer approval and under which rules?",
+  "gold_entity_ids": [
+   "procedure:echocardiography",
+   "policy:pa_cardiac_02",
+   "policy:pa_imaging_06"
+  ],
+  "gold_doc_ids": [
+   "prior_auth_cardiac_anticoag",
+   "prior_auth_diabetes_opioid_imaging"
+  ],
+  "gold_chunk_ids": [
+   "prior_auth_cardiac_anticoag::c000",
+   "prior_auth_diabetes_opioid_imaging::c000"
+  ],
+  "gold_answer_keywords": [
+   "PA-CARDIAC-02",
+   "PA-IMAGING-06"
+  ],
+  "expected_hops": 2,
+  "expect_insufficient_evidence": false,
+  "tenant": "hospital_alpha"
  }
 ]

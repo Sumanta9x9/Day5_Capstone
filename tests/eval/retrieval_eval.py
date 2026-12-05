@@ -33,11 +33,19 @@ def run(max_hops: int = 2, verbose: bool = False) -> dict:
         if verbose and not ok:
             print("MISS", it["id"], it["type"], f"ent={er:.2f} chunk={cr:.2f}", "|", it["question"][:80], "| missing:", gold_e - got_ents)
     by = lambda t: [r for r in rows if r["type"] == t]
+    orig = [r for r in rows if r["type"] != "global"]   # the original answerable questions (q01-q46)
+    glob = by("global")                                # q47-q51 broad questions
     out = {"max_hops": max_hops, "n": len(rows),
            "recall_entity": round(st.mean(r["entity_recall"] for r in rows), 3),
            "recall_chunk": round(st.mean(r["chunk_recall"] for r in rows), 3),
            "recall_question": round(st.mean(r["ok"] for r in rows), 3),
-           "by_type": {t: round(st.mean(r["ok"] for r in by(t)), 3) for t in ("single", "2hop", "3hop") if by(t)},
+           "original": {"n": len(orig), "recall_question": round(st.mean(r["ok"] for r in orig), 3),
+                        "recall_entity": round(st.mean(r["entity_recall"] for r in orig), 3),
+                        "recall_chunk": round(st.mean(r["chunk_recall"] for r in orig), 3)},
+           "global": ({"n": len(glob), "recall_question": round(st.mean(r["ok"] for r in glob), 3),
+                       "recall_entity": round(st.mean(r["entity_recall"] for r in glob), 3),
+                       "recall_chunk": round(st.mean(r["chunk_recall"] for r in glob), 3)} if glob else None),
+           "by_type": {t: round(st.mean(r["ok"] for r in by(t)), 3) for t in ("single", "2hop", "3hop", "global") if by(t)},
            "token_reduction_mean": round(st.mean(red), 3), "retrieval_ms_p95": round(sorted(lat)[int(0.95 * len(lat)) - 1], 1)}
     return out
 

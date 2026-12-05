@@ -1,4 +1,4 @@
-"""Graph assembly: weighted edges, entity descriptions (level 1), communities (level 2),
+"""Graph assembly: weighted edges, entity descriptions (level 1), communities (2-level hierarchy),
 and writing everything to the GraphVectorStore + building the three HNSW indexes."""
 from __future__ import annotations
 
@@ -78,6 +78,45 @@ def detect_communities(entity_ids: list[str], edges: list[Edge], resolution: flo
     return [sorted(c) for c in sorted(comms, key=lambda c: (-len(c), sorted(c)[0])) if len(c) >= 2]
 
 
+def detect_hierarchy(entity_ids: list[str], edges: list[Edge], resolution: float = 1.0
+                     ) -> tuple[list[list[str]], list[list[int]]]:
+    """Two-level community hierarchy.
+    level 1 = ``detect_communities`` (greedy modularity on the entity graph);
+    level 2 = greedy modularity over the CONTRACTED graph whose nodes are level-1 communities and whose edge weight is the
+    sum of the weights of the entity edges running between the two communities.
+    Returns (level1 member lists, level2 groups as lists of level-1 indexes). Every level-1 community lands in exactly
+    one level-2 community (a community with no inter-community edges becomes its own parent)."""
+    l1 = detect_communities(entity_ids, edges, resolution)
+    if not l1:
+        return [], []
+    owner = {e: i for i, m in enumerate(l1) for e in m}
+    g = nx.Graph()
+    g.add_nodes_from(range(len(l1)))
+    for e in edges:
+        a, b = owner.get(e.head), owner.get(e.tail)
+        if a is None or b is None or a == b:
+            continue
+        w = g.get_edge_data(a, b, {}).get("weight", 0.0) + e.weight
+        g.add_edge(a, b, weight=w)
+    if g.number_of_edges() == 0:
+        return l1, [[i] for i in range(len(l1))]
+    l2 = nx.algorithms.community.greedy_modularity_communities(g, weight="weight", resolution=resolution)
+    groups = [sorted(c) for c in sorted(l2, key=lambda c: (-len(c), sorted(c)[0]))]
+    return l1, groups
+
+
+def summarize_parent(resolver: Resolver, children: list[list[str]], edges: list[Edge], per_child: int = 3, cap: int = 12) -> str:
+    """Level-2 summary (deterministic): concatenation of each child community's strongest internal relations, capped."""
+    facts: list[str] = []
+    for members in children:
+        ms = set(members)
+        inner = sorted((e for e in edges if e.head in ms and e.tail in ms), key=lambda e: (-e.weight, e.id))
+        facts += [f"{_nm(resolver, e.head)} {e.relation.replace('_', ' ')} {_nm(resolver, e.tail)}" for e in inner[:per_child]]
+    union = sorted({m for c in children for m in c})
+    return (f"Parent community of {len(children)} related communities covering {len(union)} entities. "
+            f"Key relations: {'; '.join(facts[:cap])}.")
+
+
 def summarize_community(resolver: Resolver, members: list[str], edges: list[Edge], mode: str) -> str:
     ms = set(members)
     inner = sorted((e for e in edges if e.head in ms and e.tail in ms), key=lambda e: -e.weight)
@@ -124,17 +163,29 @@ def write_graph(store: GraphVectorStore, tenant: str, resolver: Resolver, chunks
         store.upsert_edge(tenant, e)
     for c in chunks:
         store.upsert_chunk(tenant, c.as_dict())
-    # level 2
-    comms = detect_communities(ent_ids, edges)
+    # communities: level 1 (fine) and level 2 (parents over the contracted community graph)
+    comms, groups = detect_hierarchy(ent_ids, edges)
+    parent_of = {c: f"community2:{g:02d}" for g, grp in enumerate(groups) for c in grp}
     com_ids, com_texts = [], []
     for i, members in enumerate(comms):
         cid = f"community:{i:02d}"
         summary = summarize_community(resolver, members, edges, mode)
-        store.upsert_community(tenant, {"id": cid, "summary": summary, "entity_ids": members})
+        store.upsert_community(tenant, {"id": cid, "summary": summary, "entity_ids": members, "level": 1,
+                                        "parent_id": parent_of[i]})
         com_ids.append(cid)
         com_texts.append(summary)
-    # three HNSW indexes
+    com2_ids, com2_texts = [], []
+    for g, grp in enumerate(groups):
+        cid = f"community2:{g:02d}"
+        children = [comms[i] for i in grp]
+        summary = summarize_parent(resolver, children, edges)
+        store.upsert_community(tenant, {"id": cid, "summary": summary, "level": 2, "parent_id": None,
+                                        "entity_ids": sorted({m for c in children for m in c})})
+        com2_ids.append(cid)
+        com2_texts.append(summary)
+    # four HNSW indexes (entity, community L1, community L2, chunk)
     store.build_vector_index(tenant, "entity", ent_ids, embedder.encode(ent_texts))
     store.build_vector_index(tenant, "community", com_ids, embedder.encode(com_texts))
+    store.build_vector_index(tenant, "community2", com2_ids, embedder.encode(com2_texts))
     store.build_vector_index(tenant, "chunk", [c.id for c in chunks], embedder.encode([c.text for c in chunks]))
-    return {"entity_ids": ent_ids, "edges": edges, "communities": len(comms)}
+    return {"entity_ids": ent_ids, "edges": edges, "communities": len(comms), "communities_l2": len(groups)}

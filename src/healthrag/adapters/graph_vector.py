@@ -32,13 +32,17 @@ CREATE TABLE IF NOT EXISTS chunks(
   tokens INTEGER, entity_ids TEXT, PRIMARY KEY(tenant_id, id));
 CREATE TABLE IF NOT EXISTS communities(
   tenant_id TEXT NOT NULL, id TEXT NOT NULL, summary TEXT, entity_ids TEXT,
+  level INTEGER DEFAULT 1, parent_id TEXT,
   PRIMARY KEY(tenant_id, id));
 CREATE TABLE IF NOT EXISTS vec_meta(
   tenant_id TEXT NOT NULL, level TEXT NOT NULL, label INTEGER NOT NULL, ref_id TEXT NOT NULL,
   PRIMARY KEY(tenant_id, level, label));
 """
 
-LEVELS = ("entity", "community", "chunk")  # the three embedding granularities
+# Embedding granularities. "community" = hierarchy level 1 (fine communities), "community2" = level 2 (parent communities
+# over the contracted community graph). Every vec_meta row and index file is keyed by tenant, so scoping is unchanged.
+LEVELS = ("entity", "community", "community2", "chunk")
+COMMUNITY_LEVEL_NAME = {1: "community", 2: "community2"}
 
 # Request-unit costs, loosely modelled on Cosmos DB: a point read is ~1 RU, a query costs more and grows with results.
 RU_POINT_READ, RU_VECTOR_SEARCH, RU_EDGE_QUERY, RU_PER_EDGE = 1.0, 5.0, 2.0, 0.1
@@ -99,8 +103,18 @@ class GraphVectorStore:
         self._conn = sqlite3.connect(self.db_path, check_same_thread=False)
         self._conn.row_factory = sqlite3.Row
         self._conn.executescript(SCHEMA)
+        self._migrate()
         self._indexes: dict[tuple[str, str], hnswlib.Index] = {}
         self.ru = RUBucket(settings.ru_per_second)
+
+    def _migrate(self) -> None:
+        """Old DBs (pre-hierarchy) lack communities.level/parent_id: add them in place so opening never crashes.
+        Their rows read as level 1 with no parent; a --rebuild is needed to get the level-2 hierarchy."""
+        cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(communities)")}
+        for col, ddl in (("level", "INTEGER DEFAULT 1"), ("parent_id", "TEXT")):
+            if col not in cols:
+                self._conn.execute(f"ALTER TABLE communities ADD COLUMN {col} {ddl}")
+        self._conn.commit()
 
     # ---------- writes (used by the ingestion pipeline) ----------
     def upsert_entity(self, tenant_id: str, e: dict) -> None:
@@ -129,8 +143,8 @@ class GraphVectorStore:
     def upsert_community(self, tenant_id: str, c: dict) -> None:
         with self._lock:
             self._conn.execute(
-                "INSERT OR REPLACE INTO communities VALUES(?,?,?,?)",
-                (tenant_id, c["id"], c["summary"], json.dumps(c["entity_ids"])))
+                "INSERT OR REPLACE INTO communities(tenant_id, id, summary, entity_ids, level, parent_id) VALUES(?,?,?,?,?,?)",
+                (tenant_id, c["id"], c["summary"], json.dumps(c["entity_ids"]), int(c.get("level", 1)), c.get("parent_id")))
             self._conn.commit()
 
     def build_vector_index(self, tenant_id: str, level: str, ref_ids: list[str], vectors: np.ndarray) -> None:
@@ -242,7 +256,22 @@ class GraphVectorStore:
             return None
         d = dict(r)
         d["entity_ids"] = json.loads(d["entity_ids"])
+        d["level"] = d.get("level") or 1
         return d
+
+    def list_communities(self, tenant_id: str, level: int | None = None) -> list[dict]:
+        q, a = "SELECT * FROM communities WHERE tenant_id=?", [tenant_id]
+        if level is not None:
+            q, a = q + " AND level=?", a + [level]
+        with self._lock:
+            rows = self._conn.execute(q + " ORDER BY id", a).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["entity_ids"] = json.loads(d["entity_ids"])
+            d["level"] = d.get("level") or 1
+            out.append(d)
+        return out
 
     def stats(self, tenant_id: str) -> dict:
         with self._lock:

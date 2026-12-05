@@ -2,6 +2,7 @@
 then top-K edge pruning. This is the core of the Graph RAG query path."""
 from __future__ import annotations
 
+import os
 import re
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
@@ -36,6 +37,31 @@ def rrf(rank_lists: list[list[str]], k: int | None = None) -> dict[str, float]:
     return dict(scores)
 
 
+def community_seeds_enabled() -> bool:
+    """HRAG_COMMUNITY_SEEDS=off disables the global-question seeding (A/B switch for the retrieval eval)."""
+    return os.environ.get("HRAG_COMMUNITY_SEEDS", "on").strip().lower() not in ("off", "0", "false", "no")
+
+
+def global_seeds(store: GraphVectorStore, tenant: str, qvec: np.ndarray, per_community: int = 2,
+                 n_l2: int = 2, n_l1: int = 2, max_extra: int = 4) -> list[str]:
+    """Broad-question path. Level 2 routes (dense search over parent-community summaries, tenant-scoped); level 1 refines
+    (dense search over fine communities, restricted to the routed parents' children when any match). Each chosen
+    community contributes its highest-degree member entities as extra seeds. Empty on an old DB without community
+    indexes."""
+    parents = {cid for cid, _ in store.vector_search(tenant, "community2", qvec, k=n_l2)}
+    cands = [cid for cid, _ in store.vector_search(tenant, "community", qvec, k=8)]
+    coms = {cid: store.get_community(tenant, cid) for cid in cands}
+    routed = [c for c in cands if coms[c] and coms[c].get("parent_id") in parents]
+    picked: list[str] = []
+    for cid in (routed or cands)[:n_l1]:
+        com = coms[cid]
+        if not com:
+            continue
+        deg = {e: len(store.edges_of(tenant, e)) for e in com["entity_ids"]}
+        picked += [e for e in sorted(deg, key=lambda e: (-deg[e], e))[:per_community] if e not in picked]
+    return picked[:max_extra]
+
+
 def find_seeds(store: GraphVectorStore, tenant: str, query: str, qvec: np.ndarray, n: int = 4) -> list[str]:
     """Seeds = exact canonical mentions (always kept) + RRF(dense entity rank, graph centrality rank)."""
     exact = default_resolver().resolve_all(query)
@@ -56,6 +82,8 @@ def find_seeds(store: GraphVectorStore, tenant: str, query: str, qvec: np.ndarra
             break
         if e not in seeds:
             seeds.append(e)
+    if not exact and community_seeds_enabled():  # question names no canonical entity -> "global" question
+        seeds += [e for e in global_seeds(store, tenant, qvec) if e not in seeds]
     return seeds
 
 

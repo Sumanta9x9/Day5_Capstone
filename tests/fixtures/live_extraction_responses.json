@@ -1,0 +1,658 @@
+{
+ "meta": {
+  "model": "anthropic/claude-sonnet-5.5",
+  "temperature": 0.1,
+  "recorded_at": "2026-12-05",
+  "note": "synthetic corpus only; raw LLM output per chunk"
+ },
+ "responses": {
+  "breach_response_sop::c000|6a904220a579c4b6": {
+   "chunk_id": "breach_response_sop::c000",
+   "prompt": "v1",
+   "prompt_hash": "6a904220a579c4b6",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-04\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "breach_response_sop::c001|9ea50a110e9fb264": {
+   "chunk_id": "breach_response_sop::c001",
+   "prompt": "v1",
+   "prompt_hash": "9ea50a110e9fb264",
+   "raw": "I found one relation in the text that fits the allowed set. The text says the audit trail comes from SOP-PRIV-03 logs, which suggests a \"governed_by\" link, but that link is weak and I did not include it. The 6-year retention period has no matching relation, so I left it out too.\n\nThe text does not state that SOP-PRIV-03 governs anything, and none of the other allowed relations apply. I therefore return no triples.\n\n```json\n{\"triples\":[]}\n```"
+  },
+  "clinical_pathway_afib_anticoagulation::c000|6c30adfe284d168e": {
+   "chunk_id": "clinical_pathway_afib_anticoagulation::c000",
+   "prompt": "v1",
+   "prompt_hash": "6c30adfe284d168e",
+   "raw": "{\"triples\":[{\"head\":\"Atrial fibrillation\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"warfarin\",\"relation\":\"treats\",\"tail\":\"Atrial fibrillation\"},{\"head\":\"apixaban\",\"relation\":\"treats\",\"tail\":\"Atrial fibrillation\"},{\"head\":\"Warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"},{\"head\":\"Apixaban\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"},{\"head\":\"Apixaban\",\"relation\":\"governed_by\",\"tail\":\"PA-ANTICOAG-01\"}]}"
+  },
+  "clinical_pathway_afib_anticoagulation::c001|720b78ebd4665d73": {
+   "chunk_id": "clinical_pathway_afib_anticoagulation::c001",
+   "prompt": "v1",
+   "prompt_hash": "720b78ebd4665d73",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"clarithromycin\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"}]}"
+  },
+  "clinical_pathway_afib_anticoagulation::c002|7b1a4493281a79dc": {
+   "chunk_id": "clinical_pathway_afib_anticoagulation::c002",
+   "prompt": "v1",
+   "prompt_hash": "7b1a4493281a79dc",
+   "raw": "{\"triples\":[{\"head\":\"transthoracic echocardiogram\",\"relation\":\"has_code\",\"tail\":\"CPT 93306\"},{\"head\":\"transthoracic echocardiogram\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-02\"},{\"head\":\"transthoracic echocardiogram\",\"relation\":\"applies_to\",\"tail\":\"new atrial fibrillation\"},{\"head\":\"apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"apixaban\",\"relation\":\"governed_by\",\"tail\":\"RDP-01\"}]}"
+  },
+  "cyp450_inhibition_table::c000|783ccd309e41ce8d": {
+   "chunk_id": "cyp450_inhibition_table::c000",
+   "prompt": "v1",
+   "prompt_hash": "783ccd309e41ce8d",
+   "raw": "I used the drug names as written in the table. The brand names in parentheses are not extracted as separate entities. Only the inhibition relations are stated explicitly, so those are the only triples I extracted. The strength values (moderate, strong) can't be represented with the allowed relations.\n\n```json\n{\"triples\":[\n{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},\n{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},\n{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},\n{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},\n{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},\n{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"}\n]}\n```"
+  },
+  "cyp450_inhibition_table::c001|cb660e6ad29d883d": {
+   "chunk_id": "cyp450_inhibition_table::c001",
+   "prompt": "v1",
+   "prompt_hash": "cb660e6ad29d883d",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"},{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"}]}"
+  },
+  "cyp450_substrate_table::c000|82400a99671d2edb": {
+   "chunk_id": "cyp450_substrate_table::c000",
+   "prompt": "v1",
+   "prompt_hash": "82400a99671d2edb",
+   "raw": "{\"triples\":[{\"head\":\"Warfarin (Coumadin)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin (Coumadin)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Simvastatin (Zocor)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Atorvastatin (Lipitor)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Apixaban (Eliquis)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Clopidogrel (Plavix)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C19\"},{\"head\":\"Metoprolol (Lopressor)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol (Ultram)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol (Ultram)\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"}]}"
+  },
+  "ddi_contraindication_matrix::c000|d9c3a61522fef6f4": {
+   "chunk_id": "ddi_contraindication_matrix::c000",
+   "prompt": "v1",
+   "prompt_hash": "d9c3a61522fef6f4",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"contraindicated_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Simvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Omeprazole\",\"relation\":\"contraindicated_with\",\"tail\":\"Clopidogrel\"},{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Clopidogrel\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C19\"},{\"head\":\"Fluoxetine\",\"relation\":\"contraindicated_with\",\"tail\":\"Tramadol\"},{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"Iohexol\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Warfarin\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"Fluconazole\"},{\"head\":\"Warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Apixaban\"},{\"head\":\"Apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"Clarithromycin\"},{\"head\":\"Fluoxetine\",\"relation\":\"interacts_with\",\"tail\":\"Metoprolol\"},{\"head\":\"Metoprolol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Metoprolol\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"Fluoxetine\"},{\"head\":\"Metoprolol\",\"relation\":\"monitored_by\",\"tail\":\"heart rate\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Simvastatin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"Fluconazole\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Atorvastatin\"},{\"head\":\"Atorvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Atorvastatin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"Clarithromycin\"}]}"
+  },
+  "disha_consent_sop::c000|1951c27c46aeade5": {
+   "chunk_id": "disha_consent_sop::c000",
+   "prompt": "v1",
+   "prompt_hash": "1951c27c46aeade5",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-06\",\"relation\":\"governed_by\",\"tail\":\"DISHA\"}]}"
+  },
+  "disha_consent_sop::c001|d4dfceedd55ddea4": {
+   "chunk_id": "disha_consent_sop::c001",
+   "prompt": "v1",
+   "prompt_hash": "d4dfceedd55ddea4",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-07\",\"relation\":\"governed_by\",\"tail\":\"DISHA\"}]}"
+  },
+  "disha_consent_sop::c002|161af3ee91836ec8": {
+   "chunk_id": "disha_consent_sop::c002",
+   "prompt": "v1",
+   "prompt_hash": "161af3ee91836ec8",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-08\",\"relation\":\"governed_by\",\"tail\":\"DISHA\"}]}"
+  },
+  "fhir_medication_knowledge::c000|fcf5466454650dfb": {
+   "chunk_id": "fhir_medication_knowledge::c000",
+   "prompt": "v1",
+   "prompt_hash": "fcf5466454650dfb",
+   "raw": "{\"triples\":[{\"head\":\"Apixaban\",\"relation\":\"has_code\",\"tail\":\"1364430\"},{\"head\":\"Apixaban\",\"relation\":\"inhibits\",\"tail\":\"factor Xa\"},{\"head\":\"Apixaban\",\"relation\":\"treats\",\"tail\":\"Atrial fibrillation\"},{\"head\":\"Atrial fibrillation\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"Apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"}]}"
+  },
+  "fhir_medication_knowledge::c001|3fbbae9d7b95b877": {
+   "chunk_id": "fhir_medication_knowledge::c001",
+   "prompt": "v1",
+   "prompt_hash": "3fbbae9d7b95b877",
+   "raw": "{\"triples\":[{\"head\":\"Fluconazole\",\"relation\":\"has_code\",\"tail\":\"4450\"},{\"head\":\"Fluconazole\",\"relation\":\"treats\",\"tail\":\"Candidiasis\"},{\"head\":\"Candidiasis\",\"relation\":\"has_code\",\"tail\":\"B37.9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"}]}"
+  },
+  "fhir_medication_knowledge::c002|e8d04978dbfcd056": {
+   "chunk_id": "fhir_medication_knowledge::c002",
+   "prompt": "v1",
+   "prompt_hash": "e8d04978dbfcd056",
+   "raw": "{\"triples\":[{\"head\":\"Warfarin\",\"relation\":\"has_code\",\"tail\":\"11289\"},{\"head\":\"Atrial fibrillation\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"}]}"
+  },
+  "fhir_medication_knowledge::c003|59688d99c075b91e": {
+   "chunk_id": "fhir_medication_knowledge::c003",
+   "prompt": "v1",
+   "prompt_hash": "59688d99c075b91e",
+   "raw": "{\"triples\":[{\"head\":\"Metformin\",\"relation\":\"has_code\",\"tail\":\"6809\"},{\"head\":\"Metformin\",\"relation\":\"treats\",\"tail\":\"Type 2 diabetes mellitus\"},{\"head\":\"Type 2 diabetes mellitus\",\"relation\":\"has_code\",\"tail\":\"E11.9\"},{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"Iohexol\"}]}"
+  },
+  "fhir_pa_plan_definitions::c000|533a8b4dfe4f7f86": {
+   "chunk_id": "fhir_pa_plan_definitions::c000",
+   "prompt": "v1",
+   "prompt_hash": "533a8b4dfe4f7f86",
+   "raw": "{\"triples\":[{\"head\":\"Apixaban\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"},{\"head\":\"Apixaban\",\"relation\":\"governed_by\",\"tail\":\"PA-ANTICOAG-01\"},{\"head\":\"PA-ANTICOAG-01\",\"relation\":\"applies_to\",\"tail\":\"Apixaban\"},{\"head\":\"Apixaban\",\"relation\":\"treats\",\"tail\":\"non-valvular AF\"}]}"
+  },
+  "fhir_pa_plan_definitions::c001|c46f1194d7564f2d": {
+   "chunk_id": "fhir_pa_plan_definitions::c001",
+   "prompt": "v1",
+   "prompt_hash": "c46f1194d7564f2d",
+   "raw": "{\"triples\":[{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-02\"},{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"governed_by\",\"tail\":\"PA-CARDIAC-02\"},{\"head\":\"PA-CARDIAC-02\",\"relation\":\"applies_to\",\"tail\":\"Transthoracic echocardiogram\"},{\"head\":\"PA-CARDIAC-02\",\"relation\":\"applies_to\",\"tail\":\"New AF or heart failure diagnosis\"}]}"
+  },
+  "fhir_pa_plan_definitions::c002|aba1d21043b32430": {
+   "chunk_id": "fhir_pa_plan_definitions::c002",
+   "prompt": "v1",
+   "prompt_hash": "aba1d21043b32430",
+   "raw": "{\"triples\":[{\"head\":\"Cardiac catheterization\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-03\"},{\"head\":\"Cardiac catheterization\",\"relation\":\"governed_by\",\"tail\":\"PA-CARDIAC-03\"},{\"head\":\"PA-CARDIAC-03\",\"relation\":\"applies_to\",\"tail\":\"Cardiac catheterization\"}]}"
+  },
+  "fhir_pa_plan_definitions::c003|fb296691a55fc304": {
+   "chunk_id": "fhir_pa_plan_definitions::c003",
+   "prompt": "v1",
+   "prompt_hash": "fb296691a55fc304",
+   "raw": "{\"triples\":[{\"head\":\"Continuous glucose monitoring\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-DIABETES-04\"},{\"head\":\"Continuous glucose monitoring\",\"relation\":\"governed_by\",\"tail\":\"PA-DIABETES-04\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"applies_to\",\"tail\":\"Continuous glucose monitoring\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c000|5f9b135f835b80c1": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c000",
+   "prompt": "v1",
+   "prompt_hash": "5f9b135f835b80c1",
+   "raw": "The text contains only a title and a one-line description of the formulary. It names no specific drugs, conditions, codes, or relationships, so none of the allowed relations (inhibits, metabolised_by, contraindicated_with, and so on) can be extracted.\n\n```json\n{\"triples\":[]}\n```"
+  },
+  "formulary_anti_infective_cns_gi::c001|05f00e680ea7205f": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c001",
+   "prompt": "v1",
+   "prompt_hash": "05f00e680ea7205f",
+   "raw": "{\"triples\":[{\"head\":\"Fluconazole\",\"relation\":\"treats\",\"tail\":\"candidiasis\"},{\"head\":\"candidiasis\",\"relation\":\"has_code\",\"tail\":\"B37.9\"},{\"head\":\"Fluconazole\",\"relation\":\"has_code\",\"tail\":\"4450\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Fluconazole\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Warfarin\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Fluconazole\",\"relation\":\"contraindicated_with\",\"tail\":\"Warfarin\"},{\"head\":\"Fluconazole\",\"relation\":\"contraindicated_with\",\"tail\":\"Simvastatin\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c002|cf84d6cbee73a437": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c002",
+   "prompt": "v1",
+   "prompt_hash": "cf84d6cbee73a437",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"treats\",\"tail\":\"community-acquired pneumonia\"},{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Clarithromycin\",\"relation\":\"contraindicated_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Apixaban\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Atorvastatin\"},{\"head\":\"Clarithromycin\",\"relation\":\"has_code\",\"tail\":\"21212\"},{\"head\":\"community-acquired pneumonia\",\"relation\":\"has_code\",\"tail\":\"J18.9\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c003|bc8ca2580bcdb3d5": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c003",
+   "prompt": "v1",
+   "prompt_hash": "bc8ca2580bcdb3d5",
+   "raw": "{\"triples\":[{\"head\":\"Omeprazole\",\"relation\":\"has_code\",\"tail\":\"RxNorm 7646\"},{\"head\":\"Omeprazole\",\"relation\":\"treats\",\"tail\":\"gastroesophageal reflux disease\"},{\"head\":\"gastroesophageal reflux disease\",\"relation\":\"has_code\",\"tail\":\"ICD-10 K21.9\"},{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Omeprazole\",\"relation\":\"contraindicated_with\",\"tail\":\"Clopidogrel\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c004|291477e323fc6160": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c004",
+   "prompt": "v1",
+   "prompt_hash": "291477e323fc6160",
+   "raw": "{\"triples\":[{\"head\":\"Fluoxetine\",\"relation\":\"treats\",\"tail\":\"major depressive disorder\"},{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"},{\"head\":\"Fluoxetine\",\"relation\":\"contraindicated_with\",\"tail\":\"Tramadol\"},{\"head\":\"Fluoxetine\",\"relation\":\"interacts_with\",\"tail\":\"Metoprolol\"},{\"head\":\"Fluoxetine\",\"relation\":\"has_code\",\"tail\":\"RxNorm 4493\"},{\"head\":\"major depressive disorder\",\"relation\":\"has_code\",\"tail\":\"ICD-10 F32.9\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c005|840123a8c9e63073": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c005",
+   "prompt": "v1",
+   "prompt_hash": "840123a8c9e63073",
+   "raw": "{\"triples\":[{\"head\":\"Tramadol\",\"relation\":\"has_code\",\"tail\":\"RxNorm 10689\"},{\"head\":\"Tramadol\",\"relation\":\"treats\",\"tail\":\"chronic pain\"},{\"head\":\"chronic pain\",\"relation\":\"has_code\",\"tail\":\"ICD-10 G89.29\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Tramadol\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-OPIOID-05\"},{\"head\":\"Tramadol\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Tramadol\",\"relation\":\"contraindicated_with\",\"tail\":\"Fluoxetine\"}]}"
+  },
+  "formulary_cardiovascular::c000|a4361b56bfd228d6": {
+   "chunk_id": "formulary_cardiovascular::c000",
+   "prompt": "v1",
+   "prompt_hash": "a4361b56bfd228d6",
+   "raw": "The text contains no extractable clinical facts. It only says that the formulary is synthetic, covers cardiovascular agents, and that dosage tables are read together with the warning beneath them. It names no specific drugs, conditions, codes, or rules that fit the allowed relations. I could stretch \"dosage tables\" and \"warning\" into a loose relation, but that would be a guess and not something the text supports.\n\n```json\n{\"triples\":[]}\n```"
+  },
+  "formulary_cardiovascular::c001|36cffc4d96dac210": {
+   "chunk_id": "formulary_cardiovascular::c001",
+   "prompt": "v1",
+   "prompt_hash": "36cffc4d96dac210",
+   "raw": "{\"triples\":[{\"head\":\"Warfarin\",\"relation\":\"treats\",\"tail\":\"atrial fibrillation\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"},{\"head\":\"Warfarin\",\"relation\":\"interacts_with\",\"tail\":\"Fluconazole\"},{\"head\":\"Warfarin\",\"relation\":\"has_code\",\"tail\":\"RxNorm 11289\"},{\"head\":\"atrial fibrillation\",\"relation\":\"has_code\",\"tail\":\"I48.91\"}]}"
+  },
+  "formulary_cardiovascular::c002|e211bca65fb892e0": {
+   "chunk_id": "formulary_cardiovascular::c002",
+   "prompt": "v1",
+   "prompt_hash": "e211bca65fb892e0",
+   "raw": "{\"triples\":[{\"head\":\"Apixaban\",\"relation\":\"inhibits\",\"tail\":\"factor Xa\"},{\"head\":\"Apixaban\",\"relation\":\"has_code\",\"tail\":\"1364430\"},{\"head\":\"Apixaban\",\"relation\":\"treats\",\"tail\":\"atrial fibrillation\"},{\"head\":\"atrial fibrillation\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"Apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Apixaban\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"},{\"head\":\"Apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Apixaban\",\"relation\":\"interacts_with\",\"tail\":\"Clarithromycin\"},{\"head\":\"Apixaban\",\"relation\":\"contraindicated_with\",\"tail\":\"Clarithromycin\"}]}"
+  },
+  "formulary_cardiovascular::c003|32c1b3d823b02f3e": {
+   "chunk_id": "formulary_cardiovascular::c003",
+   "prompt": "v1",
+   "prompt_hash": "32c1b3d823b02f3e",
+   "raw": "{\"triples\":[{\"head\":\"Digoxin\",\"relation\":\"treats\",\"tail\":\"heart failure\"},{\"head\":\"Digoxin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Digoxin\",\"relation\":\"has_code\",\"tail\":\"RxNorm 3407\"},{\"head\":\"heart failure\",\"relation\":\"has_code\",\"tail\":\"I50.9\"}]}"
+  },
+  "formulary_cardiovascular::c004|0036e7992533f8dd": {
+   "chunk_id": "formulary_cardiovascular::c004",
+   "prompt": "v1",
+   "prompt_hash": "0036e7992533f8dd",
+   "raw": "{\"triples\":[{\"head\":\"Metoprolol\",\"relation\":\"has_code\",\"tail\":\"RxNorm 6918\"},{\"head\":\"Metoprolol\",\"relation\":\"treats\",\"tail\":\"hypertension\"},{\"head\":\"hypertension\",\"relation\":\"has_code\",\"tail\":\"ICD-10 I10\"},{\"head\":\"Metoprolol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Metoprolol\",\"relation\":\"interacts_with\",\"tail\":\"Fluoxetine\"},{\"head\":\"Metoprolol\",\"relation\":\"contraindicated_with\",\"tail\":\"Fluoxetine\"}]}"
+  },
+  "formulary_cardiovascular::c005|eb07c431aaa3c851": {
+   "chunk_id": "formulary_cardiovascular::c005",
+   "prompt": "v1",
+   "prompt_hash": "eb07c431aaa3c851",
+   "raw": "{\"triples\":[{\"head\":\"Lisinopril\",\"relation\":\"has_code\",\"tail\":\"29046\"},{\"head\":\"Lisinopril\",\"relation\":\"treats\",\"tail\":\"hypertension\"},{\"head\":\"hypertension\",\"relation\":\"has_code\",\"tail\":\"I10\"},{\"head\":\"Lisinopril\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"}]}"
+  },
+  "formulary_cardiovascular::c006|43c70d073f634a6e": {
+   "chunk_id": "formulary_cardiovascular::c006",
+   "prompt": "v1",
+   "prompt_hash": "43c70d073f634a6e",
+   "raw": "{\"triples\":[{\"head\":\"Simvastatin\",\"relation\":\"treats\",\"tail\":\"hyperlipidemia\"},{\"head\":\"hyperlipidemia\",\"relation\":\"has_code\",\"tail\":\"E78.5\"},{\"head\":\"Simvastatin\",\"relation\":\"has_code\",\"tail\":\"36567\"},{\"head\":\"Simvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Simvastatin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Simvastatin\",\"relation\":\"contraindicated_with\",\"tail\":\"Clarithromycin\"},{\"head\":\"Simvastatin\",\"relation\":\"interacts_with\",\"tail\":\"Fluconazole\"}]}"
+  },
+  "formulary_cardiovascular::c007|a700c7e463563369": {
+   "chunk_id": "formulary_cardiovascular::c007",
+   "prompt": "v1",
+   "prompt_hash": "a700c7e463563369",
+   "raw": "{\"triples\":[{\"head\":\"Atorvastatin\",\"relation\":\"treats\",\"tail\":\"hyperlipidemia\"},{\"head\":\"Atorvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Atorvastatin\",\"relation\":\"has_code\",\"tail\":\"83367\"},{\"head\":\"hyperlipidemia\",\"relation\":\"has_code\",\"tail\":\"E78.5\"},{\"head\":\"Atorvastatin\",\"relation\":\"interacts_with\",\"tail\":\"Clarithromycin\"},{\"head\":\"Atorvastatin\",\"relation\":\"contraindicated_with\",\"tail\":\"Clarithromycin\"}]}"
+  },
+  "formulary_cardiovascular::c008|9132583695baf1e6": {
+   "chunk_id": "formulary_cardiovascular::c008",
+   "prompt": "v1",
+   "prompt_hash": "9132583695baf1e6",
+   "raw": "{\"triples\":[{\"head\":\"Clopidogrel\",\"relation\":\"has_code\",\"tail\":\"32968\"},{\"head\":\"Clopidogrel\",\"relation\":\"treats\",\"tail\":\"coronary artery disease\"},{\"head\":\"coronary artery disease\",\"relation\":\"has_code\",\"tail\":\"I25.10\"},{\"head\":\"Clopidogrel\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C19\"},{\"head\":\"Clopidogrel\",\"relation\":\"contraindicated_with\",\"tail\":\"Omeprazole\"}]}"
+  },
+  "formulary_endocrine_pain_other::c000|6d4392a2a0a1fb9b": {
+   "chunk_id": "formulary_endocrine_pain_other::c000",
+   "prompt": "v1",
+   "prompt_hash": "6d4392a2a0a1fb9b",
+   "raw": "The text is only a title and a one-line description. It names metformin, gabapentin, enoxaparin and contrast media as the subjects of the formulary. It does not state any relation between them, such as inhibition, metabolism, contraindication, interaction, dose adjustment, prior authorization, treatment, monitoring, or coding. Because none of the allowed relations is explicitly supported, I extracted no triples.\n\n```json\n{\"triples\":[]}\n```"
+  },
+  "formulary_endocrine_pain_other::c001|8c0f216d893f030e": {
+   "chunk_id": "formulary_endocrine_pain_other::c001",
+   "prompt": "v1",
+   "prompt_hash": "8c0f216d893f030e",
+   "raw": "{\"triples\":[{\"head\":\"Metformin\",\"relation\":\"treats\",\"tail\":\"type 2 diabetes mellitus\"},{\"head\":\"type 2 diabetes mellitus\",\"relation\":\"has_code\",\"tail\":\"E11.9\"},{\"head\":\"Metformin\",\"relation\":\"has_code\",\"tail\":\"6809\"},{\"head\":\"Metformin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"Iohexol\"}]}"
+  },
+  "formulary_endocrine_pain_other::c002|a3f7460be8475f9a": {
+   "chunk_id": "formulary_endocrine_pain_other::c002",
+   "prompt": "v1",
+   "prompt_hash": "a3f7460be8475f9a",
+   "raw": "{\"triples\":[{\"head\":\"Gabapentin\",\"relation\":\"treats\",\"tail\":\"neuropathic pain\"},{\"head\":\"Gabapentin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Gabapentin\",\"relation\":\"has_code\",\"tail\":\"RxNorm 25480\"},{\"head\":\"neuropathic pain\",\"relation\":\"has_code\",\"tail\":\"ICD-10 G62.9\"}]}"
+  },
+  "formulary_endocrine_pain_other::c003|cc2cb8da91f520f3": {
+   "chunk_id": "formulary_endocrine_pain_other::c003",
+   "prompt": "v1",
+   "prompt_hash": "cc2cb8da91f520f3",
+   "raw": "{\"triples\":[{\"head\":\"Enoxaparin\",\"relation\":\"treats\",\"tail\":\"deep vein thrombosis\"},{\"head\":\"Enoxaparin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Enoxaparin\",\"relation\":\"has_code\",\"tail\":\"67108\"},{\"head\":\"deep vein thrombosis\",\"relation\":\"has_code\",\"tail\":\"I82.409\"}]}"
+  },
+  "formulary_endocrine_pain_other::c004|ede0e39c6a95a15f": {
+   "chunk_id": "formulary_endocrine_pain_other::c004",
+   "prompt": "v1",
+   "prompt_hash": "ede0e39c6a95a15f",
+   "raw": "{\"triples\":[{\"head\":\"Iohexol\",\"relation\":\"contraindicated_with\",\"tail\":\"Metformin\"},{\"head\":\"Iohexol\",\"relation\":\"has_code\",\"tail\":\"5457\"},{\"head\":\"Omnipaque\",\"relation\":\"has_code\",\"tail\":\"5457\"},{\"head\":\"Iohexol\",\"relation\":\"treats\",\"tail\":\"CT contrast\"}]}"
+  },
+  "hipaa_privacy_sop::c000|0bf37ca41cfbd96d": {
+   "chunk_id": "hipaa_privacy_sop::c000",
+   "prompt": "v1",
+   "prompt_hash": "0bf37ca41cfbd96d",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-01\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-02\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-03\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-04\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-05\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c001|a34e310cd69064cd": {
+   "chunk_id": "hipaa_privacy_sop::c001",
+   "prompt": "v1",
+   "prompt_hash": "a34e310cd69064cd",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-01\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c002|368765a241768598": {
+   "chunk_id": "hipaa_privacy_sop::c002",
+   "prompt": "v1",
+   "prompt_hash": "368765a241768598",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-02\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-02\",\"relation\":\"applies_to\",\"tail\":\"18 Safe Harbor identifiers\"},{\"head\":\"Names\",\"relation\":\"has_code\",\"tail\":\"[REDACTED_NAME]\"},{\"head\":\"Dates except year\",\"relation\":\"has_code\",\"tail\":\"[REDACTED_DATE]\"},{\"head\":\"Medical record numbers\",\"relation\":\"has_code\",\"tail\":\"[REDACTED_MRN]\"},{\"head\":\"Phone numbers\",\"relation\":\"has_code\",\"tail\":\"[REDACTED_PHONE]\"}]}"
+  },
+  "hipaa_privacy_sop::c003|bfe589449c06d6c7": {
+   "chunk_id": "hipaa_privacy_sop::c003",
+   "prompt": "v1",
+   "prompt_hash": "bfe589449c06d6c7",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-03\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c004|0100fd02def4e4e6": {
+   "chunk_id": "hipaa_privacy_sop::c004",
+   "prompt": "v1",
+   "prompt_hash": "0100fd02def4e4e6",
+   "raw": "{\"triples\":[{\"head\":\"PA-ANTICOAG-01\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-CARDIAC-02\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-CARDIAC-03\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-OPIOID-05\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-HTN-07\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"SOP-PRIV-05\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "icd10_cpt_code_reference::c000|c4ddb3693ffa475a": {
+   "chunk_id": "icd10_cpt_code_reference::c000",
+   "prompt": "v1",
+   "prompt_hash": "c4ddb3693ffa475a",
+   "raw": "{\"triples\":[{\"head\":\"Atrial fibrillation\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"Hyperlipidemia\",\"relation\":\"has_code\",\"tail\":\"E78.5\"},{\"head\":\"Gastroesophageal reflux disease\",\"relation\":\"has_code\",\"tail\":\"K21.9\"},{\"head\":\"Coronary artery disease\",\"relation\":\"has_code\",\"tail\":\"I25.10\"},{\"head\":\"Major depressive disorder\",\"relation\":\"has_code\",\"tail\":\"F32.9\"},{\"head\":\"Hypertension\",\"relation\":\"has_code\",\"tail\":\"I10\"},{\"head\":\"Type 2 diabetes mellitus\",\"relation\":\"has_code\",\"tail\":\"E11.9\"},{\"head\":\"Candidiasis\",\"relation\":\"has_code\",\"tail\":\"B37.9\"},{\"head\":\"Community-acquired pneumonia\",\"relation\":\"has_code\",\"tail\":\"J18.9\"},{\"head\":\"Heart failure\",\"relation\":\"has_code\",\"tail\":\"I50.9\"},{\"head\":\"Neuropathic pain\",\"relation\":\"has_code\",\"tail\":\"G62.9\"},{\"head\":\"Chronic pain\",\"relation\":\"has_code\",\"tail\":\"G89.29\"},{\"head\":\"Deep vein thrombosis\",\"relation\":\"has_code\",\"tail\":\"I82.409\"},{\"head\":\"Low back pain\",\"relation\":\"has_code\",\"tail\":\"M54.50\"},{\"head\":\"Renal impairment\",\"relation\":\"has_code\",\"tail\":\"N18.30\"}]}"
+  },
+  "icd10_cpt_code_reference::c001|1df920a3b74c3488": {
+   "chunk_id": "icd10_cpt_code_reference::c001",
+   "prompt": "v1",
+   "prompt_hash": "1df920a3b74c3488",
+   "raw": "The table pairs each CPT code with a description, so I extracted these as has_code triples, with the description as the head and the code as the tail.\n\n```json\n{\"triples\":[\n{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"has_code\",\"tail\":\"93306\"},\n{\"head\":\"Cardiac catheterization\",\"relation\":\"has_code\",\"tail\":\"93458\"},\n{\"head\":\"Ambulatory blood pressure monitoring\",\"relation\":\"has_code\",\"tail\":\"93784\"},\n{\"head\":\"Continuous glucose monitoring\",\"relation\":\"has_code\",\"tail\":\"95251\"},\n{\"head\":\"MRI lumbar spine\",\"relation\":\"has_code\",\"tail\":\"72148\"}\n]}\n```"
+  },
+  "icd10_cpt_code_reference::c002|ebf994cbfddc2c78": {
+   "chunk_id": "icd10_cpt_code_reference::c002",
+   "prompt": "v1",
+   "prompt_hash": "ebf994cbfddc2c78",
+   "raw": "The text is a code reference table, so the only relation it supports is has_code. I paired each drug with its RxNorm code and kept the entity names as written. I used the drug name as the head and the code as the tail. I did not infer any other relations.\n\n```json\n{\"triples\":[\n{\"head\":\"Warfarin (Coumadin)\",\"relation\":\"has_code\",\"tail\":\"11289\"},\n{\"head\":\"Apixaban (Eliquis)\",\"relation\":\"has_code\",\"tail\":\"1364430\"},\n{\"head\":\"Digoxin (Lanoxin)\",\"relation\":\"has_code\",\"tail\":\"3407\"},\n{\"head\":\"Metoprolol (Lopressor)\",\"relation\":\"has_code\",\"tail\":\"6918\"},\n{\"head\":\"Lisinopril (Zestril)\",\"relation\":\"has_code\",\"tail\":\"29046\"},\n{\"head\":\"Simvastatin (Zocor)\",\"relation\":\"has_code\",\"tail\":\"36567\"},\n{\"head\":\"Atorvastatin (Lipitor)\",\"relation\":\"has_code\",\"tail\":\"83367\"},\n{\"head\":\"Clopidogrel (Plavix)\",\"relation\":\"has_code\",\"tail\":\"32968\"},\n{\"head\":\"Fluconazole (Diflucan)\",\"relation\":\"has_code\",\"tail\":\"4450\"},\n{\"head\":\"Clarithromycin (Biaxin)\",\"relation\":\"has_code\",\"tail\":\"21212\"},\n{\"head\":\"Omeprazole (Prilosec)\",\"relation\":\"has_code\",\"tail\":\"7646\"},\n{\"head\":\"Fluoxetine (Prozac)\",\"relation\":\"has_code\",\"tail\":\"4493\"},\n{\"head\":\"Tramadol (Ultram)\",\"relation\":\"has_code\",\"tail\":\"10689\"},\n{\"head\":\"Gabapentin (Neurontin)\",\"relation\":\"has_code\",\"tail\":\"25480\"},\n{\"head\":\"Metformin (Glucophage)\",\"relation\":\"has_code\",\"tail\":\"6809\"},\n{\"head\":\"Iohexol (Omnipaque)\",\"relation\":\"has_code\",\"tail\":\"5457\"},\n{\"head\":\"Enoxaparin (Lovenox)\",\"relation\":\"has_code\",\"tail\":\"67108\"}\n]}\n```"
+  },
+  "prior_auth_cardiac_anticoag::c000|f83154cdc1594a84": {
+   "chunk_id": "prior_auth_cardiac_anticoag::c000",
+   "prompt": "v1",
+   "prompt_hash": "f83154cdc1594a84",
+   "raw": "{\"triples\":[{\"head\":\"PA-ANTICOAG-01\",\"relation\":\"applies_to\",\"tail\":\"Apixaban (Eliquis)\"},{\"head\":\"PA-CARDIAC-02\",\"relation\":\"applies_to\",\"tail\":\"Transthoracic echocardiogram\"},{\"head\":\"PA-CARDIAC-03\",\"relation\":\"applies_to\",\"tail\":\"Cardiac catheterization\"},{\"head\":\"PA-HTN-07\",\"relation\":\"applies_to\",\"tail\":\"Ambulatory blood pressure monitoring\"},{\"head\":\"Apixaban (Eliquis)\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"},{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-02\"},{\"head\":\"Cardiac catheterization\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-03\"},{\"head\":\"Ambulatory blood pressure monitoring\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-HTN-07\"},{\"head\":\"Apixaban (Eliquis)\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"has_code\",\"tail\":\"I48.91\"},{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"has_code\",\"tail\":\"I50.9\"},{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"has_code\",\"tail\":\"93306\"},{\"head\":\"Cardiac catheterization\",\"relation\":\"has_code\",\"tail\":\"I25.10\"},{\"head\":\"Cardiac catheterization\",\"relation\":\"has_code\",\"tail\":\"93458\"},{\"head\":\"Ambulatory blood pressure monitoring\",\"relation\":\"has_code\",\"tail\":\"I10\"},{\"head\":\"Ambulatory blood pressure monitoring\",\"relation\":\"has_code\",\"tail\":\"93784\"},{\"head\":\"Payer submissions\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"}]}"
+  },
+  "prior_auth_cardiac_anticoag::c001|33b6d75bd69f8350": {
+   "chunk_id": "prior_auth_cardiac_anticoag::c001",
+   "prompt": "v1",
+   "prompt_hash": "33b6d75bd69f8350",
+   "raw": "The text is a procedural rule, so only a few triples can be extracted, and they are loosely grounded. Entity names follow the text as written.\n\n- \"Urgent cardiac catheterization requests\" fits the `requires_prior_auth` relation, since the text describes the prior authorization submission process for them.\n- The section heading \"Prior Authorization Rules: Cardiac and Anticoagulant (Synthetic)\" could support a `governed_by` triple, since the rules govern those requests.\n\nThe text gives no drugs, doses, codes, or interactions, so I kept the output to these two triples.\n\n```json\n{\"triples\":[\n{\"head\":\"Urgent cardiac catheterization requests\",\"relation\":\"requires_prior_auth\",\"tail\":\"Prior Authorization Rules: Cardiac and Anticoagulant (Synthetic)\"},\n{\"head\":\"Urgent cardiac catheterization requests\",\"relation\":\"governed_by\",\"tail\":\"Prior Authorization Rules: Cardiac and Anticoagulant (Synthetic)\"}\n]}\n```"
+  },
+  "prior_auth_diabetes_opioid_imaging::c000|37c73af61dd5b08e": {
+   "chunk_id": "prior_auth_diabetes_opioid_imaging::c000",
+   "prompt": "v1",
+   "prompt_hash": "37c73af61dd5b08e",
+   "raw": "{\"triples\":[{\"head\":\"PA-DIABETES-04\",\"relation\":\"applies_to\",\"tail\":\"Continuous glucose monitoring\"},{\"head\":\"PA-OPIOID-05\",\"relation\":\"applies_to\",\"tail\":\"Tramadol (Ultram)\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"applies_to\",\"tail\":\"MRI lumbar spine\"},{\"head\":\"Continuous glucose monitoring\",\"relation\":\"has_code\",\"tail\":\"E11.9\"},{\"head\":\"Continuous glucose monitoring\",\"relation\":\"has_code\",\"tail\":\"95251\"},{\"head\":\"Tramadol (Ultram)\",\"relation\":\"has_code\",\"tail\":\"G89.29\"},{\"head\":\"MRI lumbar spine\",\"relation\":\"has_code\",\"tail\":\"M54.50\"},{\"head\":\"MRI lumbar spine\",\"relation\":\"has_code\",\"tail\":\"72148\"},{\"head\":\"Continuous glucose monitoring\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-DIABETES-04\"},{\"head\":\"Tramadol (Ultram)\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-OPIOID-05\"},{\"head\":\"MRI lumbar spine\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-IMAGING-06\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-OPIOID-05\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"}]}"
+  },
+  "renal_dosing_policy::c000|f5189e512e304d3c": {
+   "chunk_id": "renal_dosing_policy::c000",
+   "prompt": "v1",
+   "prompt_hash": "f5189e512e304d3c",
+   "raw": "{\"triples\":[{\"head\":\"Dose adjustments for renal impairment\",\"relation\":\"governed_by\",\"tail\":\"Renal Dosing Policy RDP-01\"},{\"head\":\"Renal Dosing Policy RDP-01\",\"relation\":\"applies_to\",\"tail\":\"Dose adjustments for renal impairment\"},{\"head\":\"Renal Dosing Policy RDP-01\",\"relation\":\"monitored_by\",\"tail\":\"eGFR\"},{\"head\":\"Renal Dosing Policy RDP-01\",\"relation\":\"monitored_by\",\"tail\":\"CrCl\"}]}"
+  },
+  "renal_dosing_policy::c001|32f2523667a3f8f7": {
+   "chunk_id": "renal_dosing_policy::c001",
+   "prompt": "v1",
+   "prompt_hash": "32f2523667a3f8f7",
+   "raw": "{\"triples\":[{\"head\":\"Metformin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"eGFR 30-44\"},{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"eGFR below 30\"},{\"head\":\"Apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 15-29\"},{\"head\":\"Digoxin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 50\"},{\"head\":\"Gabapentin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 30-59\"},{\"head\":\"Enoxaparin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 30\"},{\"head\":\"Enoxaparin\",\"relation\":\"monitored_by\",\"tail\":\"anti-Xa\"},{\"head\":\"Simvastatin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 30\"},{\"head\":\"Lisinopril\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 10-30\"},{\"head\":\"Lisinopril\",\"relation\":\"monitored_by\",\"tail\":\"potassium\"},{\"head\":\"Tramadol\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 30\"},{\"head\":\"Fluconazole\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 50 or below\"}]}"
+  },
+  "renal_dosing_policy::c002|5f9af6958d476cca": {
+   "chunk_id": "renal_dosing_policy::c002",
+   "prompt": "v1",
+   "prompt_hash": "5f9af6958d476cca",
+   "raw": "{\"triples\":[{\"head\":\"adjustment\",\"relation\":\"governed_by\",\"tail\":\"Renal Dosing Adjustment Policy RDP-01\"},{\"head\":\"renal function\",\"relation\":\"monitored_by\",\"tail\":\"the check\"}]}"
+  },
+  "breach_response_sop::c000|c9a0cc3def030eed": {
+   "chunk_id": "breach_response_sop::c000",
+   "prompt": "v2",
+   "prompt_hash": "c9a0cc3def030eed",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-04\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "breach_response_sop::c001|5e429d1f2fae6e0f": {
+   "chunk_id": "breach_response_sop::c001",
+   "prompt": "v2",
+   "prompt_hash": "5e429d1f2fae6e0f",
+   "raw": "The text states only that the audit trail comes from SOP-PRIV-03 logs retained for 6 years. It does not say what governs what, and none of the allowed relations fit. The heading names the Breach Response SOP, but no sentence links it to SOP-PRIV-03 through governed_by or any other allowed relation. So I emit no triples.\n\n{\"triples\":[]}"
+  },
+  "clinical_pathway_afib_anticoagulation::c000|02b4f5edb04a2250": {
+   "chunk_id": "clinical_pathway_afib_anticoagulation::c000",
+   "prompt": "v2",
+   "prompt_hash": "02b4f5edb04a2250",
+   "raw": "{\"triples\":[{\"head\":\"warfarin\",\"relation\":\"treats\",\"tail\":\"Atrial fibrillation\"},{\"head\":\"apixaban\",\"relation\":\"treats\",\"tail\":\"Atrial fibrillation\"},{\"head\":\"warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"},{\"head\":\"apixaban\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"}]}"
+  },
+  "clinical_pathway_afib_anticoagulation::c001|907eacdeb716374f": {
+   "chunk_id": "clinical_pathway_afib_anticoagulation::c001",
+   "prompt": "v2",
+   "prompt_hash": "907eacdeb716374f",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"}]}"
+  },
+  "clinical_pathway_afib_anticoagulation::c002|9276cd4b95493b3c": {
+   "chunk_id": "clinical_pathway_afib_anticoagulation::c002",
+   "prompt": "v2",
+   "prompt_hash": "9276cd4b95493b3c",
+   "raw": "{\"triples\":[{\"head\":\"transthoracic echocardiogram\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-02\"},{\"head\":\"apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"}]}"
+  },
+  "cyp450_inhibition_table::c000|e1616b1045554017": {
+   "chunk_id": "cyp450_inhibition_table::c000",
+   "prompt": "v2",
+   "prompt_hash": "e1616b1045554017",
+   "raw": "{\"triples\":[{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"}]}"
+  },
+  "cyp450_inhibition_table::c001|e20983135fdc3e57": {
+   "chunk_id": "cyp450_inhibition_table::c001",
+   "prompt": "v2",
+   "prompt_hash": "e20983135fdc3e57",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"},{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"}]}"
+  },
+  "cyp450_substrate_table::c000|b9e18742e1f65d2b": {
+   "chunk_id": "cyp450_substrate_table::c000",
+   "prompt": "v2",
+   "prompt_hash": "b9e18742e1f65d2b",
+   "raw": "{\"triples\":[{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Simvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Atorvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Clopidogrel\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C19\"},{\"head\":\"Metoprolol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"}]}"
+  },
+  "ddi_contraindication_matrix::c000|cdac8fb4863008c8": {
+   "chunk_id": "ddi_contraindication_matrix::c000",
+   "prompt": "v2",
+   "prompt_hash": "cdac8fb4863008c8",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"contraindicated_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Omeprazole\",\"relation\":\"contraindicated_with\",\"tail\":\"Clopidogrel\"},{\"head\":\"Fluoxetine\",\"relation\":\"contraindicated_with\",\"tail\":\"Tramadol\"},{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"Iohexol\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Warfarin\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Apixaban\"},{\"head\":\"Fluoxetine\",\"relation\":\"interacts_with\",\"tail\":\"Metoprolol\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Atorvastatin\"}]}"
+  },
+  "disha_consent_sop::c000|249960f18dbf89ce": {
+   "chunk_id": "disha_consent_sop::c000",
+   "prompt": "v2",
+   "prompt_hash": "249960f18dbf89ce",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-06\",\"relation\":\"governed_by\",\"tail\":\"DISHA\"}]}"
+  },
+  "disha_consent_sop::c001|7eea321ff718f11b": {
+   "chunk_id": "disha_consent_sop::c001",
+   "prompt": "v2",
+   "prompt_hash": "7eea321ff718f11b",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-07\",\"relation\":\"governed_by\",\"tail\":\"DISHA\"}]}"
+  },
+  "disha_consent_sop::c002|33e869b8dd67203c": {
+   "chunk_id": "disha_consent_sop::c002",
+   "prompt": "v2",
+   "prompt_hash": "33e869b8dd67203c",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-08\",\"relation\":\"governed_by\",\"tail\":\"DISHA\"}]}"
+  },
+  "fhir_medication_knowledge::c000|e85ace577a011afe": {
+   "chunk_id": "fhir_medication_knowledge::c000",
+   "prompt": "v2",
+   "prompt_hash": "e85ace577a011afe",
+   "raw": "{\"triples\":[{\"head\":\"Apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"}]}"
+  },
+  "fhir_medication_knowledge::c001|42feb7542ab724ad": {
+   "chunk_id": "fhir_medication_knowledge::c001",
+   "prompt": "v2",
+   "prompt_hash": "42feb7542ab724ad",
+   "raw": "{\"triples\":[{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"}]}"
+  },
+  "fhir_medication_knowledge::c002|c1e7bb2c0c0cdd1e": {
+   "chunk_id": "fhir_medication_knowledge::c002",
+   "prompt": "v2",
+   "prompt_hash": "c1e7bb2c0c0cdd1e",
+   "raw": "{\"triples\":[{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"}]}"
+  },
+  "fhir_medication_knowledge::c003|bf1fbd90fca40bf0": {
+   "chunk_id": "fhir_medication_knowledge::c003",
+   "prompt": "v2",
+   "prompt_hash": "bf1fbd90fca40bf0",
+   "raw": "{\"triples\":[{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"Iohexol\"}]}"
+  },
+  "fhir_pa_plan_definitions::c000|412edd8c67bb1f29": {
+   "chunk_id": "fhir_pa_plan_definitions::c000",
+   "prompt": "v2",
+   "prompt_hash": "412edd8c67bb1f29",
+   "raw": "{\"triples\":[{\"head\":\"Apixaban\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"}]}"
+  },
+  "fhir_pa_plan_definitions::c001|5875d6b7ab3c9619": {
+   "chunk_id": "fhir_pa_plan_definitions::c001",
+   "prompt": "v2",
+   "prompt_hash": "5875d6b7ab3c9619",
+   "raw": "{\"triples\":[{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-02\"}]}"
+  },
+  "fhir_pa_plan_definitions::c002|3bb450edcd1f6515": {
+   "chunk_id": "fhir_pa_plan_definitions::c002",
+   "prompt": "v2",
+   "prompt_hash": "3bb450edcd1f6515",
+   "raw": "{\"triples\":[{\"head\":\"Cardiac catheterization\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-03\"}]}"
+  },
+  "fhir_pa_plan_definitions::c003|15ccfd135451d937": {
+   "chunk_id": "fhir_pa_plan_definitions::c003",
+   "prompt": "v2",
+   "prompt_hash": "15ccfd135451d937",
+   "raw": "The text states that continuous glucose monitoring, which is a procedure, requires prior authorization under PA-DIABETES-04, so I extracted that one triple. Nothing else is stated in a form the allowed relations cover:\n\n- **applies_to:** no ICD-10 or CPT codes are given, and the criteria (insulin therapy, hypoglycemia) are not tied to the rule by a code.\n- **governed_by:** no governing SOP is named.\n\n```json\n{\"triples\":[{\"head\":\"Continuous glucose monitoring\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-DIABETES-04\"}]}\n```"
+  },
+  "formulary_anti_infective_cns_gi::c000|acf70916f4d0fcb4": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c000",
+   "prompt": "v2",
+   "prompt_hash": "acf70916f4d0fcb4",
+   "raw": "{\"triples\":[]}"
+  },
+  "formulary_anti_infective_cns_gi::c001|8455c83cf3347b96": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c001",
+   "prompt": "v2",
+   "prompt_hash": "8455c83cf3347b96",
+   "raw": "{\"triples\":[{\"head\":\"Fluconazole\",\"relation\":\"treats\",\"tail\":\"candidiasis\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C9\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Fluconazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Fluconazole\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Warfarin\"},{\"head\":\"Fluconazole\",\"relation\":\"interacts_with\",\"tail\":\"Simvastatin\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c002|908d941132fd335d": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c002",
+   "prompt": "v2",
+   "prompt_hash": "908d941132fd335d",
+   "raw": "{\"triples\":[{\"head\":\"Clarithromycin\",\"relation\":\"treats\",\"tail\":\"community-acquired pneumonia\"},{\"head\":\"Clarithromycin\",\"relation\":\"inhibits\",\"tail\":\"CYP3A4\"},{\"head\":\"Clarithromycin\",\"relation\":\"contraindicated_with\",\"tail\":\"Simvastatin\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Apixaban\"},{\"head\":\"Clarithromycin\",\"relation\":\"interacts_with\",\"tail\":\"Atorvastatin\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c003|54ee1f83effe6f82": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c003",
+   "prompt": "v2",
+   "prompt_hash": "54ee1f83effe6f82",
+   "raw": "{\"triples\":[{\"head\":\"Omeprazole\",\"relation\":\"treats\",\"tail\":\"gastroesophageal reflux disease\"},{\"head\":\"Omeprazole\",\"relation\":\"inhibits\",\"tail\":\"CYP2C19\"},{\"head\":\"Omeprazole\",\"relation\":\"contraindicated_with\",\"tail\":\"Clopidogrel\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c004|d1b342b373dfbc35": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c004",
+   "prompt": "v2",
+   "prompt_hash": "d1b342b373dfbc35",
+   "raw": "{\"triples\":[{\"head\":\"Fluoxetine\",\"relation\":\"treats\",\"tail\":\"major depressive disorder\"},{\"head\":\"Fluoxetine\",\"relation\":\"inhibits\",\"tail\":\"CYP2D6\"},{\"head\":\"Fluoxetine\",\"relation\":\"contraindicated_with\",\"tail\":\"Tramadol\"},{\"head\":\"Fluoxetine\",\"relation\":\"interacts_with\",\"tail\":\"Metoprolol\"}]}"
+  },
+  "formulary_anti_infective_cns_gi::c005|5fd3f4d84274c819": {
+   "chunk_id": "formulary_anti_infective_cns_gi::c005",
+   "prompt": "v2",
+   "prompt_hash": "5fd3f4d84274c819",
+   "raw": "{\"triples\":[{\"head\":\"Tramadol\",\"relation\":\"treats\",\"tail\":\"chronic pain\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Tramadol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Tramadol\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-OPIOID-05\"},{\"head\":\"Tramadol\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Tramadol\",\"relation\":\"contraindicated_with\",\"tail\":\"Fluoxetine\"}]}"
+  },
+  "formulary_cardiovascular::c000|1cd3620eab3e65fa": {
+   "chunk_id": "formulary_cardiovascular::c000",
+   "prompt": "v2",
+   "prompt_hash": "1cd3620eab3e65fa",
+   "raw": "The text contains only a title and a general note about reading dosage tables with the warning beneath them. It states no relations between drugs, enzymes, conditions, labs, policies, or other allowed entities, so there is nothing to extract.\n\n{\"triples\":[]}"
+  },
+  "formulary_cardiovascular::c001|b8b9d2514f46d2a2": {
+   "chunk_id": "formulary_cardiovascular::c001",
+   "prompt": "v2",
+   "prompt_hash": "b8b9d2514f46d2a2",
+   "raw": "{\"triples\":[{\"head\":\"Warfarin\",\"relation\":\"treats\",\"tail\":\"atrial fibrillation\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C9\"},{\"head\":\"Warfarin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Warfarin\",\"relation\":\"monitored_by\",\"tail\":\"INR\"},{\"head\":\"Warfarin\",\"relation\":\"interacts_with\",\"tail\":\"Fluconazole\"}]}"
+  },
+  "formulary_cardiovascular::c002|270d6d38456ca3aa": {
+   "chunk_id": "formulary_cardiovascular::c002",
+   "prompt": "v2",
+   "prompt_hash": "270d6d38456ca3aa",
+   "raw": "{\"triples\":[{\"head\":\"Apixaban\",\"relation\":\"treats\",\"tail\":\"atrial fibrillation\"},{\"head\":\"Apixaban\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Apixaban\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"},{\"head\":\"Apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Apixaban\",\"relation\":\"interacts_with\",\"tail\":\"Clarithromycin\"}]}"
+  },
+  "formulary_cardiovascular::c003|62e80827947286af": {
+   "chunk_id": "formulary_cardiovascular::c003",
+   "prompt": "v2",
+   "prompt_hash": "62e80827947286af",
+   "raw": "{\"triples\":[{\"head\":\"Digoxin\",\"relation\":\"treats\",\"tail\":\"heart failure\"},{\"head\":\"Digoxin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"}]}"
+  },
+  "formulary_cardiovascular::c004|3c27adfbbcc1e08c": {
+   "chunk_id": "formulary_cardiovascular::c004",
+   "prompt": "v2",
+   "prompt_hash": "3c27adfbbcc1e08c",
+   "raw": "{\"triples\":[{\"head\":\"Metoprolol\",\"relation\":\"treats\",\"tail\":\"hypertension\"},{\"head\":\"Metoprolol\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2D6\"},{\"head\":\"Metoprolol\",\"relation\":\"interacts_with\",\"tail\":\"Fluoxetine\"}]}"
+  },
+  "formulary_cardiovascular::c005|17a2f72ae9e0217f": {
+   "chunk_id": "formulary_cardiovascular::c005",
+   "prompt": "v2",
+   "prompt_hash": "17a2f72ae9e0217f",
+   "raw": "{\"triples\":[{\"head\":\"Lisinopril\",\"relation\":\"treats\",\"tail\":\"hypertension\"},{\"head\":\"Lisinopril\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"}]}"
+  },
+  "formulary_cardiovascular::c006|b476d70ba0d6a81d": {
+   "chunk_id": "formulary_cardiovascular::c006",
+   "prompt": "v2",
+   "prompt_hash": "b476d70ba0d6a81d",
+   "raw": "{\"triples\":[{\"head\":\"Simvastatin\",\"relation\":\"treats\",\"tail\":\"hyperlipidemia\"},{\"head\":\"Simvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Simvastatin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Simvastatin\",\"relation\":\"contraindicated_with\",\"tail\":\"Clarithromycin\"},{\"head\":\"Simvastatin\",\"relation\":\"interacts_with\",\"tail\":\"Fluconazole\"}]}"
+  },
+  "formulary_cardiovascular::c007|7f391e0aa1902c2a": {
+   "chunk_id": "formulary_cardiovascular::c007",
+   "prompt": "v2",
+   "prompt_hash": "7f391e0aa1902c2a",
+   "raw": "{\"triples\":[{\"head\":\"Atorvastatin\",\"relation\":\"treats\",\"tail\":\"hyperlipidemia\"},{\"head\":\"Atorvastatin\",\"relation\":\"metabolised_by\",\"tail\":\"CYP3A4\"},{\"head\":\"Atorvastatin\",\"relation\":\"interacts_with\",\"tail\":\"Clarithromycin\"}]}"
+  },
+  "formulary_cardiovascular::c008|1843c8bf189228e6": {
+   "chunk_id": "formulary_cardiovascular::c008",
+   "prompt": "v2",
+   "prompt_hash": "1843c8bf189228e6",
+   "raw": "{\"triples\":[{\"head\":\"Clopidogrel\",\"relation\":\"treats\",\"tail\":\"coronary artery disease\"},{\"head\":\"Clopidogrel\",\"relation\":\"metabolised_by\",\"tail\":\"CYP2C19\"},{\"head\":\"Clopidogrel\",\"relation\":\"contraindicated_with\",\"tail\":\"Omeprazole\"}]}"
+  },
+  "formulary_endocrine_pain_other::c000|8249162a5b1137f9": {
+   "chunk_id": "formulary_endocrine_pain_other::c000",
+   "prompt": "v2",
+   "prompt_hash": "8249162a5b1137f9",
+   "raw": "The text only names the drugs and the formulary. It states no relationships between them, so I extracted no triples.\n\n{\"triples\":[]}"
+  },
+  "formulary_endocrine_pain_other::c001|8cb1afef043d70e8": {
+   "chunk_id": "formulary_endocrine_pain_other::c001",
+   "prompt": "v2",
+   "prompt_hash": "8cb1afef043d70e8",
+   "raw": "{\"triples\":[{\"head\":\"Metformin\",\"relation\":\"treats\",\"tail\":\"type 2 diabetes mellitus\"},{\"head\":\"Metformin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"},{\"head\":\"Metformin\",\"relation\":\"contraindicated_with\",\"tail\":\"Iohexol\"}]}"
+  },
+  "formulary_endocrine_pain_other::c002|131bfff26e478513": {
+   "chunk_id": "formulary_endocrine_pain_other::c002",
+   "prompt": "v2",
+   "prompt_hash": "131bfff26e478513",
+   "raw": "{\"triples\":[{\"head\":\"Gabapentin\",\"relation\":\"treats\",\"tail\":\"neuropathic pain\"},{\"head\":\"Gabapentin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"}]}"
+  },
+  "formulary_endocrine_pain_other::c003|2d3fca5abd8f9164": {
+   "chunk_id": "formulary_endocrine_pain_other::c003",
+   "prompt": "v2",
+   "prompt_hash": "2d3fca5abd8f9164",
+   "raw": "{\"triples\":[{\"head\":\"Enoxaparin\",\"relation\":\"treats\",\"tail\":\"deep vein thrombosis\"},{\"head\":\"Enoxaparin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"renal impairment\"}]}"
+  },
+  "formulary_endocrine_pain_other::c004|0cdc23ba67316824": {
+   "chunk_id": "formulary_endocrine_pain_other::c004",
+   "prompt": "v2",
+   "prompt_hash": "0cdc23ba67316824",
+   "raw": "{\"triples\":[{\"head\":\"Iohexol\",\"relation\":\"contraindicated_with\",\"tail\":\"Metformin\"}]}"
+  },
+  "hipaa_privacy_sop::c000|71b69096cfd0562c": {
+   "chunk_id": "hipaa_privacy_sop::c000",
+   "prompt": "v2",
+   "prompt_hash": "71b69096cfd0562c",
+   "raw": "The text says SOP-PRIV-01 through SOP-PRIV-05 are governed by HIPAA, so I expanded the range into five triples, one per SOP. The range is stated explicitly, and HIPAA is a regulation, so it is a valid tail.\n\n{\"triples\":[{\"head\":\"SOP-PRIV-01\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-02\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-03\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-04\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"},{\"head\":\"SOP-PRIV-05\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c001|9ee67cc9ca46779e": {
+   "chunk_id": "hipaa_privacy_sop::c001",
+   "prompt": "v2",
+   "prompt_hash": "9ee67cc9ca46779e",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-01\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c002|b6f02995e7002868": {
+   "chunk_id": "hipaa_privacy_sop::c002",
+   "prompt": "v2",
+   "prompt_hash": "b6f02995e7002868",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-02\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c003|8128057ff6d1e353": {
+   "chunk_id": "hipaa_privacy_sop::c003",
+   "prompt": "v2",
+   "prompt_hash": "8128057ff6d1e353",
+   "raw": "{\"triples\":[{\"head\":\"SOP-PRIV-03\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "hipaa_privacy_sop::c004|845bfd333e1e3a9e": {
+   "chunk_id": "hipaa_privacy_sop::c004",
+   "prompt": "v2",
+   "prompt_hash": "845bfd333e1e3a9e",
+   "raw": "{\"triples\":[{\"head\":\"PA-ANTICOAG-01\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-CARDIAC-02\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-CARDIAC-03\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-OPIOID-05\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-HTN-07\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"SOP-PRIV-05\",\"relation\":\"governed_by\",\"tail\":\"HIPAA\"}]}"
+  },
+  "icd10_cpt_code_reference::c000|81e31f8279baac7a": {
+   "chunk_id": "icd10_cpt_code_reference::c000",
+   "prompt": "v2",
+   "prompt_hash": "81e31f8279baac7a",
+   "raw": "The text is only a code reference table that maps ICD-10 codes to condition descriptions. It states no drug\u2013enzyme, drug\u2013drug, dose-adjustment, prior-authorization, governance, treatment, or lab-monitoring relationships, and no policy rule is linked to a code. None of the allowed relations apply, so I extracted no triples.\n\n{\"triples\":[]}"
+  },
+  "icd10_cpt_code_reference::c001|e3acb89fe67846ea": {
+   "chunk_id": "icd10_cpt_code_reference::c001",
+   "prompt": "v2",
+   "prompt_hash": "e3acb89fe67846ea",
+   "raw": "The text is only a code reference table. It names no drug\u2013enzyme, drug\u2013drug, dosing, prior authorization, governance, treatment, monitoring or policy-applicability relationships, so there are no triples to extract.\n\n{\"triples\":[]}"
+  },
+  "icd10_cpt_code_reference::c002|96516a2416ec2e75": {
+   "chunk_id": "icd10_cpt_code_reference::c002",
+   "prompt": "v2",
+   "prompt_hash": "96516a2416ec2e75",
+   "raw": "This text is a table of RxNorm code mappings. It states no relations from the allowed set (inhibits, metabolised_by, contraindicated_with, interacts_with, requires_dose_adjustment, requires_prior_auth, governed_by, treats, monitored_by, applies_to), so I extracted no triples.\n\n{\"triples\":[]}"
+  },
+  "prior_auth_cardiac_anticoag::c000|68b841b69a3ce984": {
+   "chunk_id": "prior_auth_cardiac_anticoag::c000",
+   "prompt": "v2",
+   "prompt_hash": "68b841b69a3ce984",
+   "raw": "{\"triples\":[\n{\"head\":\"Apixaban (Eliquis)\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-ANTICOAG-01\"},\n{\"head\":\"PA-ANTICOAG-01\",\"relation\":\"applies_to\",\"tail\":\"I48.91\"},\n{\"head\":\"Transthoracic echocardiogram\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-02\"},\n{\"head\":\"PA-CARDIAC-02\",\"relation\":\"applies_to\",\"tail\":\"I48.91\"},\n{\"head\":\"PA-CARDIAC-02\",\"relation\":\"applies_to\",\"tail\":\"I50.9\"},\n{\"head\":\"PA-CARDIAC-02\",\"relation\":\"applies_to\",\"tail\":\"93306\"},\n{\"head\":\"Cardiac catheterization\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-CARDIAC-03\"},\n{\"head\":\"PA-CARDIAC-03\",\"relation\":\"applies_to\",\"tail\":\"I25.10\"},\n{\"head\":\"PA-CARDIAC-03\",\"relation\":\"applies_to\",\"tail\":\"93458\"},\n{\"head\":\"Ambulatory blood pressure monitoring\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-HTN-07\"},\n{\"head\":\"PA-HTN-07\",\"relation\":\"applies_to\",\"tail\":\"I10\"},\n{\"head\":\"PA-HTN-07\",\"relation\":\"applies_to\",\"tail\":\"93784\"},\n{\"head\":\"PA-ANTICOAG-01\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},\n{\"head\":\"PA-CARDIAC-02\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},\n{\"head\":\"PA-CARDIAC-03\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},\n{\"head\":\"PA-HTN-07\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"}\n]}"
+  },
+  "prior_auth_cardiac_anticoag::c001|f8d68b779e321ccc": {
+   "chunk_id": "prior_auth_cardiac_anticoag::c001",
+   "prompt": "v2",
+   "prompt_hash": "f8d68b779e321ccc",
+   "raw": "{\"triples\":[]}"
+  },
+  "prior_auth_diabetes_opioid_imaging::c000|540b65bb9e8a5b8d": {
+   "chunk_id": "prior_auth_diabetes_opioid_imaging::c000",
+   "prompt": "v2",
+   "prompt_hash": "540b65bb9e8a5b8d",
+   "raw": "{\"triples\":[{\"head\":\"Continuous glucose monitoring\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-DIABETES-04\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"applies_to\",\"tail\":\"E11.9\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"applies_to\",\"tail\":\"95251\"},{\"head\":\"Tramadol\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-OPIOID-05\"},{\"head\":\"PA-OPIOID-05\",\"relation\":\"applies_to\",\"tail\":\"G89.29\"},{\"head\":\"MRI lumbar spine\",\"relation\":\"requires_prior_auth\",\"tail\":\"PA-IMAGING-06\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"applies_to\",\"tail\":\"M54.50\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"applies_to\",\"tail\":\"72148\"},{\"head\":\"PA-DIABETES-04\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-OPIOID-05\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"},{\"head\":\"PA-IMAGING-06\",\"relation\":\"governed_by\",\"tail\":\"SOP-PRIV-05\"}]}"
+  },
+  "renal_dosing_policy::c000|7971b59c68a8794f": {
+   "chunk_id": "renal_dosing_policy::c000",
+   "prompt": "v2",
+   "prompt_hash": "7971b59c68a8794f",
+   "raw": "{\"triples\":[{\"head\":\"renal impairment\",\"relation\":\"governed_by\",\"tail\":\"RDP-01\"}]}"
+  },
+  "renal_dosing_policy::c001|5e7c683247833273": {
+   "chunk_id": "renal_dosing_policy::c001",
+   "prompt": "v2",
+   "prompt_hash": "5e7c683247833273",
+   "raw": "{\"triples\":[{\"head\":\"Metformin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"eGFR 30-44\"},{\"head\":\"Apixaban\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 15-29\"},{\"head\":\"Digoxin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 50\"},{\"head\":\"Gabapentin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 30-59\"},{\"head\":\"Enoxaparin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 30\"},{\"head\":\"Enoxaparin\",\"relation\":\"monitored_by\",\"tail\":\"anti-Xa\"},{\"head\":\"Simvastatin\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 30\"},{\"head\":\"Lisinopril\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 10-30\"},{\"head\":\"Lisinopril\",\"relation\":\"monitored_by\",\"tail\":\"potassium\"},{\"head\":\"Tramadol\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl below 30\"},{\"head\":\"Fluconazole\",\"relation\":\"requires_dose_adjustment\",\"tail\":\"CrCl 50 or below\"}]}"
+  },
+  "renal_dosing_policy::c002|5eb36f021ade6a89": {
+   "chunk_id": "renal_dosing_policy::c002",
+   "prompt": "v2",
+   "prompt_hash": "5eb36f021ade6a89",
+   "raw": "The passage states only a general procedure: repeat the renal function check within 7 days and document the adjustment. It names no drug, enzyme, condition, lab, or regulation in a stated relationship. The heading names the policy RDP-01, but nothing in the text links it to a condition, procedure, or governing SOP. Any triple would therefore be an inference, so I emit none.\n\n{\"triples\":[]}"
+  }
+ }
+}
