@@ -127,7 +127,7 @@ class SREAgent:
             "adherent": applied == actions, "validation": {"passed": validated, "results": results, "state": snap,
                                                            "kind": "state-only (synthetic)" if synthetic else "state"},
             "mitigating_since": now, "validate_after": now + self.validation_window_s,
-            "baseline": {k: baseline.get(k) for k in ("p95_latency_ms", "error_rate", "count_429", "count_cosmos_throttle")},
+            "baseline": {k: baseline.get(k) for k in ("p95_latency_ms", "p95_latency_all_ms", "error_rate", "count_429", "count_cosmos_throttle")},
             "resolved_at": now if status == "resolved" else None})
         return {"incident_id": iid, "status": status, "action": "+".join(applied),
                 "validated": validated, "escalated": False}
@@ -177,12 +177,13 @@ class SREAgent:
             return {"incident_id": iid, "status": "resolved", "verified": False}
         m = ObservabilityAgent._metrics(post)
         ok, detail = self._recovered(kind, m, post)
-        base = (inc.get("baseline") or {}).get("p95_latency_ms")
+        bl = inc.get("baseline") or {}
+        base = max(bl.get("p95_latency_ms") or 0.0, bl.get("p95_latency_all_ms") or 0.0)
         improvement = None
         if kind == "latency_spike" and base:
-            improvement = round(100.0 * (1 - max(m["p95_latency_ms"], _p95([float(t.get("latency_ms", 0)) for t in served])) / base), 1)
+            improvement = round(100.0 * (1 - max(m["p95_latency_ms"], m["p95_latency_all_ms"]) / base), 1)
         recovery = {"verified": True, "recovered": ok, "detail": detail, "n_post": len(served), "improvement_pct": improvement,
-                    "post": {k: m[k] for k in ("p95_latency_ms", "error_rate", "count_429", "count_cosmos_throttle")}}
+                    "post": {k: m[k] for k in ("p95_latency_ms", "p95_latency_all_ms", "error_rate", "count_429", "count_cosmos_throttle")}}
         if ok:
             self._audit(iid, "validate_recovery", f"SLO recovered: {detail}", recovery)
             self.store.update_incident(iid, status="resolved", payload_patch={"resolved_at": now, "recovery": recovery})

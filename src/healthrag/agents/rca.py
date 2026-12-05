@@ -94,20 +94,21 @@ def _score_hypotheses(f: dict, kind: str) -> list[dict]:
         f"{f['n429']} rate-limit and {f['ncosmos']} datastore throttle errors in window.",
         0.05 + 0.1 * min(f["n429"] + f["ncosmos"], 5),
         "switch_fallback_model", {}, "Mitigate: switch to the fallback model.")
-    # --- MCP and query-plan evidence (read from traces) ---
-    add("H-mcp-timeout", "MCP tool timeouts or slow MCP calls stalling retrieval",
-        f"{f['mcp_errors']} MCP call errors/timeouts in window; MCP time averages {f['mcp_ms_avg']} ms (max {f['mcp_ms_max']} ms) "
-        f"of {f['retrieve_ms_avg']} ms retrieval.",
-        0.05 + (0.55 if f["mcp_errors"] >= 3 else 0.0) + (0.2 if (f["mcp_ms_max"] or 0) > 1000 else 0.0),
-        "serve_cache", {},
-        "Mitigate: keep serving cache while the MCP server recovers. Human action: switch HRAG_MCP_TRANSPORT to in-process, "
-        "restart the MCP server, raise its deadline or investigate its host.")
-    wide = (f["edges_scanned_avg"] or 0) > 150 and (f["plan_latency_corr"] or 0) > 0.5
-    add("H-wide-plan", "Wide query plans: traversal scans too many edges before pruning",
-        f"Average {f['edges_scanned_avg']} edges scanned for {f['edges_kept_avg']} kept; edges scanned vs retrieval latency "
-        f"correlation {f['plan_latency_corr']}.",
-        0.1 + (0.5 if wide else 0.0), "reduce_max_hops", {"to": 1},
-        "Mitigate: reduce max_hops to 1 so traversal scans fewer edges; consider lowering top-K per seed.")
+    # --- MCP and query-plan evidence (read from traces); only meaningful when traces carry plans (cache hits have none) ---
+    if f["edges_scanned_avg"] is not None:
+        add("H-mcp-timeout", "MCP tool timeouts or slow MCP calls stalling retrieval",
+            f"{f['mcp_errors']} MCP call errors/timeouts in window; MCP time averages {f['mcp_ms_avg']} ms (max {f['mcp_ms_max']} ms) "
+            f"of {f['retrieve_ms_avg']} ms retrieval.",
+            0.05 + (0.55 if f["mcp_errors"] >= 3 else 0.0) + (0.2 if (f["mcp_ms_max"] or 0) > 1000 else 0.0),
+            "serve_cache", {},
+            "Mitigate: keep serving cache while the MCP server recovers. Human action: switch HRAG_MCP_TRANSPORT to in-process, "
+            "restart the MCP server, raise its deadline or investigate its host.")
+        wide = (f["edges_scanned_avg"] or 0) > 150 and (f["plan_latency_corr"] or 0) > 0.5
+        add("H-wide-plan", "Wide query plans: traversal scans too many edges before pruning",
+            f"Average {f['edges_scanned_avg']} edges scanned for {f['edges_kept_avg']} kept; edges scanned vs retrieval latency "
+            f"correlation {f['plan_latency_corr']}.",
+            0.1 + (0.5 if wide else 0.0), "reduce_max_hops", {"to": 1},
+            "Mitigate: reduce max_hops to 1 so traversal scans fewer edges; consider lowering top-K per seed.")
     saturated = f["p95"] > settings.sre_p95_breach_ms and f["cache_hit_ratio"] >= 0.8 and f["errors"] == 0
     add("H-saturation", "Server saturation: requests queue for a free worker (cache hits are slow too)",
         f"P95 {f['p95']:.0f} ms vs budget {settings.sre_p95_breach_ms:.0f} ms while cache hit ratio is {f['cache_hit_ratio']:.2f} "

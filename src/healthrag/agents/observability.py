@@ -103,6 +103,8 @@ class ObservabilityAgent:
             "n": len(traces), "n_served": len(served),
             "p95_latency_ms": _p95([float(t.get("latency_ms", 0)) for t in uncached]),
             "p95_latency_cache_ms": _p95([float(t.get("latency_ms", 0)) for t in cached]),
+            # every served request, cached or not: a saturated server slows cache hits too (uncached-only P95 is 0 on cached traffic)
+            "p95_latency_all_ms": _p95([float(t.get("latency_ms", 0)) for t in served]),
             "error_rate": (sum(1 for t in served if not t.get("ok", True)) / len(served)) if served else 0.0,
             "cache_hit_ratio": (len(cached) / len(served)) if served else 0.0,
             "avg_token_reduction": _mean(red),
