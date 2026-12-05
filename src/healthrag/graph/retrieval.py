@@ -11,7 +11,7 @@ import numpy as np
 
 from ..adapters.graph_vector import Edge, GraphVectorStore
 from ..config import settings
-from ..optimize.pruning import dedupe_edges, prune_edges
+from ..optimize.pruning import dedupe_edges, intent_boost, prune_edges
 from ..pipeline.normalize import default_resolver
 
 
@@ -118,7 +118,7 @@ def retrieve(store: GraphVectorStore, tenant: str, query: str, qvec: np.ndarray,
     seeds = find_seeds(store, tenant, query, qvec)
     by_seed, hop_of, depth = traverse(store, tenant, seeds, max_hops)
     raw = dedupe_edges([e for es in by_seed.values() for e in es])
-    pruned = prune_edges(by_seed, top_k, depth)
+    pruned = prune_edges(by_seed, top_k, depth, intent_boost(query))
 
     # supporting chunks: dense chunk hits fused with chunks that provenance-back the kept edges
     dense_chunks = [c for c, _ in store.vector_search(tenant, "chunk", qvec, k=10)]
