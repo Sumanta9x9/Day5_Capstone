@@ -5,15 +5,17 @@ import {
 } from '@fluentui/react-components';
 import {
   ArrowTrendingDownRegular, ChatBubblesQuestionRegular, DismissRegular, DocumentTextRegular, FlashRegular, PlayRegular,
-  ShieldErrorRegular, WarningRegular, BranchForkRegular, TimerRegular, ArrowCounterclockwiseRegular, DocumentSearchRegular,
+  ShieldErrorRegular, WarningRegular, BranchForkRegular, TimerRegular, ArrowCounterclockwiseRegular, DocumentSearchRegular, LibraryRegular,
 } from '@fluentui/react-icons';
-import { api, ApiError } from '../api';
+import { api, ApiError, useApiMode } from '../api';
 import { setStore, useStore } from '../store';
 import { TENANTS, type Citation, type QueryResponse, type Tenant } from '../types';
 import { Card, Empty, Page } from '../components/common';
 import { LatencyBar } from '../components/LatencyBar';
 import { MiniGraph } from '../components/MiniGraph';
 import { EXAMPLES } from '../mock/queries';
+import { QuestionBankDialog } from '../components/QuestionBankDialog';
+import { FEATURED } from '../questionBank';
 
 const useStyles = makeStyles({
   grid: { display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(320px, 440px)', gap: tokens.spacingHorizontalL, alignItems: 'start', '@media (max-width: 1100px)': { gridTemplateColumns: 'minmax(0, 1fr)' } },
@@ -68,6 +70,8 @@ export default function QueryView() {
   const [text, setText] = useState(lastQueryText ?? '');
   const [hops, setHops] = useState<string>('auto');
   const [busy, setBusy] = useState(false);
+  const [bank, setBank] = useState(false);
+  const apiMode = useApiMode();
   const [err, setErr] = useState<string>();
   const [open, setOpen] = useState<{ doc_id: string; ref_id: string; text?: string }>();
   const taRef = useRef<HTMLTextAreaElement>(null);
@@ -92,6 +96,7 @@ export default function QueryView() {
       subtitle="Ask a clinical or payer-policy question. Answers are grounded in the tenant’s graph and cite their sources."
       commands={<>
         <Button appearance="transparent" icon={<PlayRegular />} disabled={busy || !text.trim()} onClick={() => run()}>Run query</Button>
+        <Button appearance="transparent" icon={<LibraryRegular />} onClick={() => setBank(true)}>Question bank</Button>
         <Button appearance="transparent" icon={<ArrowCounterclockwiseRegular />} disabled={!text && !res} onClick={() => { setText(''); setStore({ lastQuery: undefined, lastQueryText: undefined }); taRef.current?.focus(); }}>Clear</Button>
       </>}
     >
@@ -116,8 +121,12 @@ export default function QueryView() {
               <Button appearance="primary" icon={busy ? <Spinner size="tiny" /> : <PlayRegular />} disabled={busy || !text.trim()} onClick={() => run()}>{busy ? 'Running' : 'Run query'}</Button>
             </div>
             <div className={c.chips} role="group" aria-label="Example questions">
-              {EXAMPLES.map((e) => <Button key={e.label} className={c.chipBtn} size="small" onClick={() => { setText(e.q); void run(e.q); }}>{e.label}</Button>)}
+              <Button className={c.chipBtn} size="small" appearance="primary" icon={<LibraryRegular />} onClick={() => setBank(true)}>Question bank</Button>
+              {apiMode === 'mock'
+                ? EXAMPLES.map((e) => <Button key={e.label} className={c.chipBtn} size="small" onClick={() => { setText(e.q); void run(e.q); }}>{e.label}</Button>)
+                : FEATURED.map((e) => <Button key={e.q} className={c.chipBtn} size="small" title={e.q} onClick={() => { setText(e.q); void run(e.q); }}>{e.q.length > 44 ? `${e.q.slice(0, 42)}\u2026` : e.q}</Button>)}
             </div>
+            <QuestionBankDialog open={bank} onOpenChange={setBank} onPick={(q, go) => { setText(q); taRef.current?.focus(); if (go) void run(q); }} />
           </Card>
 
           {err && <MessageBar layout="multiline" intent="error" role="alert"><MessageBarBody><MessageBarTitle>Query failed</MessageBarTitle>{err}</MessageBarBody></MessageBar>}
