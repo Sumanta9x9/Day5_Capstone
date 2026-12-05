@@ -93,6 +93,8 @@ class Engine:
     # ----- nodes -----
     def n_sre_gate(self, s: QState) -> QState:
         """SRE health gate: circuit breaker + load throttle (max_hops 3 -> 1). A denied request may still be served from cache."""
+        if "gate" in s:       # already evaluated by the fast path: the gate has side effects (half-open probe), so never run it twice
+            return {}
         t0 = time.perf_counter()
         allow, reason = self.hooks.sre_gate(s.get("in_flight", 0))
         return {"gate": reason, "gate_denied": not allow, "stage_ms": self._t(s, "sre_gate", t0)}
@@ -245,8 +247,36 @@ class Engine:
 
     def run(self, query: str, tenant: str | None = None, max_hops: int | None = None, *, in_flight: int = 0,
             t_arrival: float | None = None) -> QState:
-        return self.graph.invoke({"query": query, "tenant": tenant or settings.default_tenant, "max_hops": max_hops or 0,
-                                  "stage_ms": {}, "in_flight": in_flight, "t_arrival": t_arrival or time.perf_counter()})
+        state: QState = {"query": query, "tenant": tenant or settings.default_tenant, "max_hops": max_hops or 0,
+                         "stage_ms": {}, "in_flight": in_flight, "t_arrival": t_arrival or time.perf_counter()}
+        if self.fast_path:
+            done, carry = self._fast_cache_path(state)
+            if done is not None:
+                return done
+            state = {**state, **carry}
+        return self.graph.invoke(state)
+
+    # Cache-hit fast path. Same node functions, same order (sre_gate -> guard -> cache -> scrub -> finalize -> observe), but run
+    # directly instead of through the LangGraph scheduler, which costs ~8-10 ms per request, about 3x the work itself.
+    # Anything that is not a plain cache hit (guard block, miss, circuit denial) falls back to the compiled graph, which
+    # resumes from the already-evaluated gate. tests/unit asserts both paths return the same state.
+    fast_path = True
+
+    def _fast_cache_path(self, s: QState) -> tuple[QState | None, dict]:
+        """Returns (final state, {}) on a cache hit, else (None, state to hand to the compiled graph). Pure: no instance state."""
+        s = {**s, **self.n_sre_gate(s)}
+        carry = {"gate": s["gate"], "gate_denied": s["gate_denied"], "stage_ms": {"sre_gate": s["stage_ms"].get("sre_gate", 0.0)}}
+        if s["gate_denied"]:
+            return None, carry
+        s = {**s, **self.n_guard(s)}
+        if s.get("blocked"):
+            return None, carry
+        s = {**s, **self.n_cache(s)}
+        if not s.get("cache_hit"):
+            return None, carry
+        for node in (self.n_scrub, self.n_finalize, self.n_observe):
+            s = {**s, **node(s)}
+        return s, {}
 
     @staticmethod
     def topology() -> dict:

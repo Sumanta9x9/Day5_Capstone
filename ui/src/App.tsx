@@ -6,7 +6,7 @@ import {
 import {
   ArrowSyncRegular, BuildingRegular, ChatBubblesQuestionRegular, CloudOffRegular, CloudRegular, FlowRegular,
   GridDotsRegular, MailInboxRegular, NavigationRegular, PulseSquareRegular, ShieldErrorRegular, CubeRegular, ChevronDownRegular,
-  WeatherMoonRegular, WeatherSunnyRegular,
+  SettingsRegular, WeatherMoonRegular, WeatherSunnyRegular,
 } from '@fluentui/react-icons';
 import { appBarVars, darkTheme, lightTheme } from './theme';
 import { forceMock, useApiMode } from './api';
@@ -19,6 +19,7 @@ import QueryView from './views/QueryView';
 import OpsView from './views/OpsView';
 import ApprovalsView from './views/ApprovalsView';
 import RedTeamView from './views/RedTeamView';
+import SettingsView from './views/SettingsView';
 
 const GraphView = lazy(() => import('./views/GraphView'));
 const DagView = lazy(() => import('./views/DagView'));
@@ -56,6 +57,7 @@ const NAV: { id: string; label: string; icon: ReactNode; el: ReactNode }[] = [
   { id: 'ops', label: 'Operations', icon: <PulseSquareRegular />, el: <OpsView /> },
   { id: 'approvals', label: 'Approval Inbox', icon: <MailInboxRegular />, el: <ApprovalsView /> },
   { id: 'redteam', label: 'Red Team', icon: <ShieldErrorRegular />, el: <RedTeamView /> },
+  { id: 'settings', label: 'Settings', icon: <SettingsRegular />, el: <SettingsView /> },
 ];
 
 function Shell({ dark, setDark }: { dark: boolean; setDark: (b: boolean) => void }) {

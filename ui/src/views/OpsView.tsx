@@ -46,6 +46,21 @@ export function StatusBadge({ s }: { s?: KpiStatus }) {
   return <Badge appearance="outline" color="informative" icon={<SubtractCircleRegular />}>No data</Badge>;
 }
 
+function IncidentStatus({ i }: { i: Incident }) {
+  const pending = i.rca?.proposal.status === 'pending_approval';
+  return (
+    <>
+      {i.remediation_ineffective && <Badge size="small" appearance="filled" color="danger">Remediation ineffective</Badge>}
+      {pending ? <Badge size="small" appearance="filled" color="important">awaiting approval</Badge>
+        : i.status === 'mitigating' ? <Badge size="small" appearance="tint" color="brand">mitigating</Badge>
+        : i.status === 'resolved' && i.recovery?.verified === false ? <Badge size="small" appearance="tint" color="warning">resolved (unverified)</Badge>
+        : i.status === 'resolved' ? <Badge size="small" appearance="filled" color="success">resolved</Badge>
+        : i.status === 'escalated_rca' ? <Badge size="small" appearance="tint" color="important">escalated to RCA</Badge>
+        : <Badge size="small" appearance="filled" color="warning">{i.status.replace(/_/g, ' ')}</Badge>}
+    </>
+  );
+}
+
 const AGENT_COLOR: Record<string, 'brand' | 'warning' | 'danger' | 'informative' | 'important'> = { Observability: 'informative', SRE: 'brand', RCA: 'important' };
 export function PathChips({ path }: { path: string[] }) {
   const c = useStyles();
@@ -118,6 +133,7 @@ export default function OpsView() {
       {error && <ErrorBar error={error} onRetry={reload} what="operations data" />}
       {loading && <Loading label="Loading operations" rows={6} />}
       {data && k && <>
+        <Caption1 className={c.muted}>{k.ground_truth_ts ? `Ground-truth eval: ${new Date(k.ground_truth_ts * 1000).toLocaleString()} (${k.ground_truth_source ?? 'unknown source'})` : 'Ground-truth eval: not recorded'}</Caption1>
         <div className={c.tiles} role="list" aria-label="Case-study KPIs">
           {KPI_DEFS.map((d) => {
             const s = k.status[d.key]; const th = k.thresholds[d.key]; const v = (k as unknown as Record<string, number>)[d.key];
@@ -130,6 +146,11 @@ export default function OpsView() {
               </div>
             );
           })}
+          <div role="listitem" className={c.tile}>
+            <div className={c.row}><Caption1 className={c.muted}>Live recall proxy</Caption1><Badge appearance="outline" color="informative">Proxy</Badge></div>
+            <span className={c.val}>{k.recall_proxy_live != null ? k.recall_proxy_live.toFixed(2) : 'No data'}</span>
+            <Caption1 className={c.muted}>Estimated from live traces. Not Recall@K; see the ground-truth eval above.</Caption1>
+          </div>
         </div>
 
         <div className={c.charts}>
@@ -152,15 +173,16 @@ export default function OpsView() {
                   <li key={i.id}>
                     <button className={mergeClasses(c.tlItem, sel?.id === i.id && c.tlSel)} onClick={() => setSelInc(i.id)} aria-pressed={sel?.id === i.id}>
                       <div className={c.row}>
-                        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Body1Strong>{i.id}</Body1Strong><Badge appearance="outline" size="small">{i.kind.replace(/_/g, ' ')}</Badge></span>
+                        <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Body1Strong>{i.id}</Body1Strong>{(i.occurrences ?? 0) > 1 && <Caption1 className="hgr-num">x {i.occurrences}</Caption1>}<Badge appearance="outline" size="small">{i.kind.replace(/_/g, ' ')}</Badge></span>
                         <span style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
                           <Badge size="small" appearance="tint" color={i.severity === 'high' || i.severity === 'critical' ? 'danger' : 'warning'}>{i.severity}</Badge>
-                          <Badge size="small" appearance="filled" color={i.status === 'resolved' ? 'success' : i.rca?.proposal.status === 'pending_approval' ? 'important' : 'warning'}>{i.rca?.proposal.status === 'pending_approval' ? 'awaiting approval' : i.status}</Badge>
+                          <IncidentStatus i={i} />
                           <Caption1 className={c.muted}>{timeAgo(i.ts)}</Caption1>
                         </span>
                       </div>
                       <Text size={300}>{i.summary}</Text>
                       <PathChips path={i.agent_path} />
+                      {i.remediation_ineffective && i.recovery?.detail && <Caption1 className={c.muted}>{i.recovery.detail}</Caption1>}
                       {i.resolution && <Caption1 className={c.muted}>{i.resolution}</Caption1>}
                     </button>
                   </li>

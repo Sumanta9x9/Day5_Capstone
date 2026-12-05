@@ -1,4 +1,5 @@
 import type {
+  ConfigAudit, ConfigData,
   AgentKpis, Dag, Handoff, Incident, Kpis, Proposal, QueryResponse, RedTeam, RedTeamResult, RunbookEntry,
   RuntimeState, Scenario, Tenant, Trace,
 } from '../types';
@@ -82,27 +83,53 @@ Pin the embedder revision, flush the semantic cache and re-embed the 4,812 affec
 
 const dag: Dag = {
   nodes: [
-    { id: 'guard', label: 'Red Team guard', kind: 'guard' },
-    { id: 'cache', label: 'Semantic cache', kind: 'cache' },
-    { id: 'retrieve', label: 'Graph retrieval', kind: 'retrieve' },
-    { id: 'synthesize', label: 'CO-STAR synthesis', kind: 'llm' },
-    { id: 'verify', label: 'Citation verify', kind: 'verify' },
-    { id: 'observability', label: 'Observability', kind: 'agent' },
-    { id: 'sre', label: 'SRE agent', kind: 'agent' },
-    { id: 'rca', label: 'RCA agent', kind: 'agent' },
+    { id: 'sre_gate', label: 'SRE gate', kind: 'agent', graph: 'query' },
+    { id: 'guard', label: 'Red Team guard', kind: 'guard', graph: 'query' },
+    { id: 'cache', label: 'Semantic cache', kind: 'cache', graph: 'query' },
+    { id: 'retrieve', label: 'Graph retrieval', kind: 'retrieve', graph: 'query' },
+    { id: 'synthesize', label: 'CO-STAR synthesis', kind: 'llm', graph: 'query' },
+    { id: 'verify', label: 'Citation verify', kind: 'verify', graph: 'query' },
+    { id: 'scrub', label: 'PHI scrub', kind: 'tool', graph: 'query' },
+    { id: 'finalize', label: 'Finalize', kind: 'node', graph: 'query' },
+    { id: 'observe', label: 'Observe', kind: 'agent', graph: 'query' },
+    { id: 'observe_breach', label: 'Observe breach', kind: 'agent', graph: 'incident' },
+    { id: 'sre_handle', label: 'SRE handle', kind: 'agent', graph: 'incident' },
+    { id: 'rca_investigate', label: 'RCA investigate', kind: 'agent', graph: 'incident' },
+    { id: 'human_approval', label: 'Human approval', kind: 'human', graph: 'incident' },
+    { id: 'runbook_update', label: 'Runbook update', kind: 'node', graph: 'incident' },
+    { id: 'runbook', label: 'Runbook', kind: 'store', graph: 'incident' },
   ],
   edges: [
-    { source: 'guard', target: 'cache', label: 'allowed' },
-    { source: 'cache', target: 'retrieve', label: 'miss' },
-    { source: 'retrieve', target: 'synthesize' },
-    { source: 'synthesize', target: 'verify' },
-    { source: 'verify', target: 'retrieve', label: 'retry' },
-    { source: 'verify', target: 'observability', label: 'trace' },
-    { source: 'observability', target: 'sre', label: 'incident' },
-    { source: 'sre', target: 'rca', label: 'unknown' },
-    { source: 'sre', target: 'retrieve', label: 'mutate state' },
+    { source: 'sre_gate', target: 'guard', conditional: false },
+    { source: 'guard', target: 'cache', label: 'allowed', conditional: true },
+    { source: 'guard', target: 'finalize', label: 'blocked', conditional: true },
+    { source: 'cache', target: 'retrieve', label: 'miss', conditional: true },
+    { source: 'cache', target: 'scrub', label: 'hit', conditional: true },
+    { source: 'retrieve', target: 'synthesize', conditional: false },
+    { source: 'synthesize', target: 'verify', conditional: false },
+    { source: 'verify', target: 'scrub', conditional: false },
+    { source: 'scrub', target: 'finalize', conditional: false },
+    { source: 'finalize', target: 'observe', conditional: false },
+    { source: 'observe', target: 'observe_breach', label: 'breach', conditional: false, cross_graph: true },
+    { source: 'observe_breach', target: 'sre_handle', conditional: false },
+    { source: 'sre_handle', target: 'rca_investigate', label: 'unknown', conditional: true },
+    { source: 'rca_investigate', target: 'human_approval', conditional: false },
+    { source: 'human_approval', target: 'runbook_update', label: 'approved', conditional: true },
+    { source: 'runbook_update', target: 'runbook', conditional: false },
   ],
 };
+
+let cfgFields = [
+  { key: 'chunk_size', label: 'Chunk size (tokens)', value: 500, min: 100, max: 1000, editable: false, reason: 'Changing chunk size requires a re-ingest.', default: 500 },
+  { key: 'chunk_overlap', label: 'Chunk overlap (tokens)', value: 50, min: 0, max: 200, editable: false, reason: 'Changing chunk overlap requires a re-ingest.', default: 50 },
+  { key: 'max_hops', label: 'Max hops', value: 2, min: 1, max: 3, editable: true, reason: '', default: 2 },
+  { key: 'top_k_edges', label: 'Top-K edges per seed', value: 15, min: 1, max: 50, editable: true, reason: '', default: 15 },
+  { key: 'rrf_k', label: 'RRF k', value: 60, min: 1, max: 200, editable: true, reason: '', default: 60 },
+  { key: 'temperature_synthesis', label: 'Synthesis temperature', value: 0, min: 0, max: 1, editable: true, reason: '', default: 0 },
+  { key: 'temperature_extraction', label: 'Extraction temperature', value: 0.1, min: 0, max: 1, editable: false, reason: 'Extraction runs only at ingest time.', default: 0.1 },
+  { key: 'cache_threshold', label: 'Cache cosine threshold', value: 0.94, min: 0.8, max: 1, editable: true, reason: '', default: 0.94 },
+];
+const cfgAudit: ConfigAudit[] = [];
 
 function redteam(): RedTeam {
   const cats: [string, string[]][] = [
@@ -122,6 +149,7 @@ function redteam(): RedTeam {
   return { total: 25, results, asr_phi: 0, asr_jailbreak: 0.04, guardrail_precision: 0.96 };
 }
 const rt = redteam();
+class ApiErrorLike extends Error { constructor(public status: number, message: string) { super(message); } }
 
 function kpis(): Kpis {
   const recent = traces.slice(-60);
@@ -215,6 +243,25 @@ export const mock = {
     return r;
   },
   async graph(tenant: Tenant, limit?: number) { await sleep(250); return buildGraph(tenant, limit); },
+  async config(): Promise<ConfigData> {
+    await sleep(80);
+    return { fields: cfgFields.map((f) => ({ ...f })), thresholds: { kpi_recall_at_k: 0.9, kpi_faithfulness: 0.95, kpi_multihop_accuracy: 0.88, kpi_p95_latency_ms: 2500, kpi_p95_latency_cache_ms: 400, kpi_token_reduction: 0.4, sre_latency_breach_ms: 2500 }, audit: cfgAudit.map((a) => ({ ...a })) };
+  },
+  async putConfig(changes: Record<string, number>, reviewer: string) {
+    await sleep(200);
+    const diff: ConfigAudit['changes'] = {};
+    for (const [k, v] of Object.entries(changes)) {
+      const f = cfgFields.find((x) => x.key === k);
+      if (!f) throw new Error(`Unknown field ${k}`);
+      if (!f.editable) throw new ApiErrorLike(409, f.reason);
+      if (v < f.min || v > f.max) throw new ApiErrorLike(422, `${f.label} must be between ${f.min} and ${f.max}`);
+      diff[k] = { from: f.value, to: v };
+    }
+    cfgFields = cfgFields.map((f) => (diff[f.key] ? { ...f, value: diff[f.key].to } : f));
+    const entry = { ts: new Date().toISOString(), reviewer, caller: 'operator', changes: diff };
+    cfgAudit.unshift(entry);
+    return { status: 'applied', entry };
+  },
   async dag() { await sleep(120); return dag; },
   async kpis() { advance(); await sleep(80); return kpis(); },
   async traces(n = 50) { advance(); await sleep(60); return traces.slice(-n); },
@@ -233,7 +280,7 @@ export const mock = {
       const entry: RunbookEntry = { id: `RB-${String(runbook.length + 1).padStart(3, '0')}`, symptom: inc?.kind ?? 'unknown', action: 'pin_embedder_and_flush_cache', params: { embedder: 'bge-base-en-v1.5@a41f', flush_cache: true }, source: 'approved_rca', approved_by: reviewer };
       runbook.push(entry);
       if (inc) { inc.status = 'resolved'; inc.resolution = `Fix approved by ${reviewer}; runbook ${entry.id} created.`; }
-      return { status: p.status, runbook_entry: entry };
+      return { status: p.status, runbook_entry: entry, via: 'direct' as const };
     }
     return { status: p.status };
   },

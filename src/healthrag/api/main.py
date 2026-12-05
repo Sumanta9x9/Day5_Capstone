@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, ORJSONResponse
 from fastapi.staticfiles import StaticFiles
 import hmac
 import os
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Healthcare Graph RAG", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Healthcare Graph RAG", version="0.1.0", lifespan=lifespan, default_response_class=ORJSONResponse)
 
 
 def require_operator(request: Request) -> str:

@@ -37,6 +37,7 @@ export default function ApprovalsView() {
   const [busy, setBusy] = useState<'approve' | 'reject'>();
   const [err, setErr] = useState<string>();
   const [created, setCreated] = useState<Record<string, RunbookEntry | undefined>>({});
+  const [via, setVia] = useState<Record<string, string | undefined>>({});
   const { dispatchToast } = useToastController('hgr');
   const { data, error, loading, reload } = useAsync(async () => {
     const [proposals, incidents, runbook] = await Promise.all([api.proposals(), api.incidents(), api.runbook()]);
@@ -56,6 +57,7 @@ export default function ApprovalsView() {
     try {
       const r = await api.decide(sel.id, action, reviewer.trim());
       setFilter('all'); setSelId(sel.id);
+      setVia((m) => ({ ...m, [sel.id]: r.via }));
       if (r.runbook_entry) setCreated((m) => ({ ...m, [sel.id]: r.runbook_entry }));
       dispatchToast(<Toast><ToastTitle>{action === 'approve' ? 'Proposal approved' : 'Proposal rejected'}</ToastTitle><ToastBody>{sel.id} {action === 'approve' ? 'was written to the runbook.' : 'will not change the live system.'}</ToastBody></Toast>, { intent: action === 'approve' ? 'success' : 'info' });
       reload();
@@ -107,11 +109,11 @@ export default function ApprovalsView() {
                 ) : sel.status === 'approved' ? (
                   <>
                     <MessageBar layout="multiline" intent="success" icon={<BookRegular />}><MessageBarBody><MessageBarTitle>Runbook entry created</MessageBarTitle>
-                      SRE can now apply this fix on its own.</MessageBarBody></MessageBar>
+                      SRE can now apply this fix on its own.{via[sel.id] === 'incident_graph' && <> Resumed paused incident graph (LangGraph interrupt).</>}</MessageBarBody></MessageBar>
                     {entry && <pre className={c.entry}>{JSON.stringify(entry, null, 2)}</pre>}
                     <MessageBar layout="multiline" intent="info" icon={<ArrowRepeatAllRegular />}><MessageBarBody><MessageBarTitle>Repeat the incident to see SRE resolve it directly</MessageBarTitle>Go to Operations, then Inject incident, then {inc?.kind.replace(/_/g, ' ') ?? 'the same scenario'}. The agent path should shrink to Observability then SRE, with no RCA handoff.</MessageBarBody></MessageBar>
                   </>
-                ) : <MessageBar layout="multiline" intent="warning"><MessageBarBody>Rejected. The live system was not changed and no runbook entry exists.</MessageBarBody></MessageBar>}
+                ) : <MessageBar layout="multiline" intent="warning"><MessageBarBody>Rejected. The live system was not changed and no runbook entry exists.{via[sel.id] === 'incident_graph' && <> Resumed paused incident graph (LangGraph interrupt).</>}</MessageBarBody></MessageBar>}
               </div>
             </Card>
 

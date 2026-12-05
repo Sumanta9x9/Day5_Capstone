@@ -5,6 +5,7 @@ One row per query trace (structured JSON) plus an incidents table used by the SR
 from __future__ import annotations
 
 import json
+import queue
 import sqlite3
 import threading
 import time
@@ -37,25 +38,53 @@ class TelemetryStore:
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA synchronous=NORMAL")
         self._conn.executescript(SCHEMA)
+        # Trace writes are batched on one writer thread (one commit per batch instead of one per request). Reads call
+        # flush() first, so a reader always sees every trace added before the read. A hard crash can lose the last few ms.
+        self._q: queue.SimpleQueue = queue.SimpleQueue()
+        threading.Thread(target=self._drain, daemon=True, name="telemetry-writer").start()
 
     # ----- traces -----
     def add_trace(self, trace: dict) -> str:
         tid = trace.get("trace_id") or uuid.uuid4().hex[:12]
         trace["trace_id"] = tid
-        with self._lock:
-            self._conn.execute(
-                "INSERT OR REPLACE INTO traces VALUES(?,?,?,?,?,?,?)",
-                (tid, trace.get("ts", time.time()), trace.get("tenant_id", ""), int(trace.get("ok", True)),
-                 int(trace.get("cache_hit", False)), float(trace.get("latency_ms", 0.0)), json.dumps(trace)))
-            self._conn.commit()
+        self._q.put((tid, trace.get("ts", time.time()), trace.get("tenant_id", ""), int(trace.get("ok", True)),
+                     int(trace.get("cache_hit", False)), float(trace.get("latency_ms", 0.0)), json.dumps(trace)))
         return tid
 
+    def _drain(self) -> None:
+        while True:
+            item = self._q.get()
+            batch, waiters = [], []
+            while True:
+                (waiters if isinstance(item, threading.Event) else batch).append(item)
+                if len(batch) >= 500:
+                    break
+                try:
+                    item = self._q.get_nowait()
+                except queue.Empty:
+                    break
+            try:
+                if batch:
+                    with self._lock:
+                        self._conn.executemany("INSERT OR REPLACE INTO traces VALUES(?,?,?,?,?,?,?)", batch)
+                        self._conn.commit()
+            finally:
+                for w in waiters:
+                    w.set()
+
+    def flush(self, timeout: float = 5.0) -> None:
+        ev = threading.Event()
+        self._q.put(ev)
+        ev.wait(timeout)
+
     def recent_traces(self, n: int = 50) -> list[dict]:
+        self.flush()
         with self._lock:
             rows = self._conn.execute("SELECT payload FROM traces ORDER BY ts DESC LIMIT ?", (n,)).fetchall()
         return [json.loads(r["payload"]) for r in rows]
 
     def trace_count(self) -> int:
+        self.flush()
         with self._lock:
             return self._conn.execute("SELECT COUNT(*) c FROM traces").fetchone()["c"]
 
@@ -123,6 +152,7 @@ class TelemetryStore:
                  "to": r["to_agent"], **json.loads(r["payload"])} for r in rows]
 
     def reset(self) -> None:
+        self.flush()
         with self._lock:
             for t in ("traces", "incidents", "handoffs"):
                 self._conn.execute(f"DELETE FROM {t}")

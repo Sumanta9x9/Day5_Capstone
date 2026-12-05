@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { mock } from './mock';
 import type {
-  AgentKpis, Dag, GraphData, Handoff, Incident, Kpis, Proposal, QueryResponse, RedTeam, RunbookEntry,
+  AgentKpis, ConfigData, Dag, Decision, GraphData, Handoff, Incident, Kpis, Proposal, QueryResponse, RedTeam, RunbookEntry,
   RuntimeState, Scenario, Tenant, Trace,
 } from './types';
 
@@ -84,11 +84,14 @@ export const api = {
     call<{ incident_id: string }>(() => http('/admin/inject', { method: 'POST', body: JSON.stringify({ scenario }) }), () => mock.inject(scenario)),
   proposals: () => call<Proposal[]>(() => http('/proposals'), () => mock.proposals()),
   decide: (id: string, action: 'approve' | 'reject', reviewer: string) =>
-    call<{ status: string; runbook_entry?: RunbookEntry }>(
+    call<Decision>(
       () => http(`/proposals/${encodeURIComponent(id)}/${action}`, { method: 'POST', body: JSON.stringify({ reviewer }) }),
       () => mock.decide(id, action, reviewer)),
   runbook: () => call<RunbookEntry[]>(() => http('/runbook'), () => mock.runbook()),
   agentKpis: () => call<AgentKpis>(() => http('/agent-kpis'), () => mock.agentKpis()),
   redteam: () => call<RedTeam>(() => http('/redteam'), () => mock.redteam()),
+  config: () => call<ConfigData>(() => http('/config'), () => mock.config()),
+  putConfig: (changes: Record<string, number>, reviewer: string) =>
+    call<{ status: string; entry?: unknown }>(() => http('/config', { method: 'PUT', body: JSON.stringify({ changes, reviewer }) }), () => mock.putConfig(changes, reviewer)),
   state: () => call<RuntimeState>(() => http('/state'), () => mock.state()),
 };
