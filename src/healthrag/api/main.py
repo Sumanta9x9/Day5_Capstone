@@ -152,19 +152,23 @@ def proposals():
 @app.post("/api/proposals/{pid}/approve")
 def approve(pid: str, body: ReviewIn, who: str = Depends(require_operator)):
     try:
-        entry = get_service().rca.approve_proposal(pid, f"{body.reviewer} (from {who})")
+        out = get_service().decide_proposal(pid, "approve", f"{body.reviewer} (from {who})")
     except KeyError:
         raise HTTPException(404, "proposal not found")
-    return {"status": "approved", "runbook_entry": entry}
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return {"status": "approved", "runbook_entry": out["runbook_entry"], "via": out["via"]}
 
 
 @app.post("/api/proposals/{pid}/reject")
 def reject(pid: str, body: ReviewIn, who: str = Depends(require_operator)):
     try:
-        get_service().rca.reject_proposal(pid, f"{body.reviewer} (from {who})")
+        out = get_service().decide_proposal(pid, "reject", f"{body.reviewer} (from {who})")
     except KeyError:
         raise HTTPException(404, "proposal not found")
-    return {"status": "rejected"}
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return {"status": "rejected", "via": out["via"]}
 
 
 @app.get("/api/runbook")

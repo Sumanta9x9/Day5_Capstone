@@ -10,6 +10,9 @@ import threading
 import time
 from pathlib import Path
 
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.types import Command
+
 from ..adapters.telemetry import TelemetryStore
 from ..agents.observability import ObservabilityAgent
 from ..agents.rca import RCAAgent
@@ -19,7 +22,8 @@ from ..agents.sre import SREAgent
 from ..config import ROOT, settings
 from ..adapters.graph_vector import DatastoreThrottled
 from ..graph.llm import LLMRateLimited
-from ..graph.workflow import Engine
+from ..graph.incident_graph import build_incident_graph
+from ..graph.workflow import Engine, Hooks
 from ..mcp_servers.gateway import gateway
 
 
@@ -31,7 +35,10 @@ class Service:
         self.sre = SREAgent(self.telemetry, self.runbook, runtime)
         self.rca = RCAAgent(self.telemetry, self.runbook,
                             evidence_reader=lambda n: gateway.call("telemetry-store", "recent_traces", n=n)["traces"])
-        self.engine = Engine()
+        # the agents are NODES of the compiled graphs: SRE gate + Observability inside the query graph (via hooks),
+        # and the SRE -> RCA -> human loop as the incident graph (checkpointed, so ``interrupt()`` can pause for approval)
+        self.engine = Engine(hooks=Hooks(sre_gate=self.sre.circuit_breaker_check, observe=self.obs.record))
+        self.incident_graph = build_incident_graph(self.sre, self.rca, self.telemetry, MemorySaver())
         self._in_flight = 0
         self._n = 0
         self._lock = threading.Lock()
@@ -42,13 +49,33 @@ class Service:
         self.engine.emb.encode_query("warmup")
 
     # ----------------------------------------------------------------- incidents
-    def process_incident(self, incident_id: str) -> dict:
-        """Observability -> SRE; SRE escalates unknown incidents to RCA (proposal only, needs human approval)."""
+    def _run_incident_graph(self, incident_id: str) -> dict:
+        cfg = {"configurable": {"thread_id": incident_id}}
+        out = self.incident_graph.invoke({"incident_id": incident_id}, cfg)
         inc = self.telemetry.get_incident(incident_id)
-        res = self.sre.handle(inc)
-        if res.get("escalated"):
-            self.rca.investigate(self.telemetry.get_incident(incident_id))
-        return {**res, "incident": self.telemetry.get_incident(incident_id)}
+        return {"incident_id": incident_id, "status": inc["status"], "escalated": bool(out.get("escalated")),
+                "action": "+".join(inc.get("applied_actions") or []) or None, "awaiting_human": "__interrupt__" in out,
+                "incident": inc}
+
+    def process_incident(self, incident_id: str) -> dict:
+        """Observability breach -> SRE -> (unknown or ineffective) RCA -> human approval, as one checkpointed LangGraph run."""
+        return self._run_incident_graph(incident_id)
+
+    def decide_proposal(self, proposal_id: str, decision: str, reviewer: str) -> dict:
+        """Resume the paused incident graph with the human's decision (``Command(resume=...)``). If the graph state is gone
+        (e.g. the server restarted: the checkpointer is in-memory), apply the decision directly; the outcome is the same."""
+        p = self.rca.proposals.get(proposal_id)
+        if not p:
+            raise KeyError(proposal_id)
+        cfg = {"configurable": {"thread_id": p["incident_id"]}}
+        snap = self.incident_graph.get_state(cfg)
+        if snap.next == ("human_approval",):
+            out = self.incident_graph.invoke(Command(resume={"decision": decision, "reviewer": reviewer}), cfg)
+            if str(out.get("outcome", "")).startswith("stale"):
+                raise ValueError(out["outcome"])
+            return {"via": "incident_graph", "runbook_entry": out.get("runbook_entry")}
+        entry = (self.rca.approve_proposal if decision == "approve" else self.rca.reject_proposal)(proposal_id, reviewer)
+        return {"via": "direct", "runbook_entry": entry if decision == "approve" else None}
 
     def _maybe_scan(self, every_s: float = 1.0) -> None:
         """Threshold check at most once per ``every_s``, off the request path (a daemon thread)."""
@@ -68,8 +95,8 @@ class Service:
     def scan(self) -> list[dict]:
         out = []
         for r in self.sre.validate_pending():  # SRE re-measures the SLO for mitigating incidents
-            if r.get("escalated"):
-                self.rca.investigate(self.telemetry.get_incident(r["incident_id"]))
+            if r.get("escalated"):             # remediation ineffective: hand to the incident graph's RCA branch
+                self._run_incident_graph(r["incident_id"])
             out.append(r)
         out += [self.process_incident(b["incident_id"]) for b in self.obs.check_thresholds()]
         return out
@@ -77,53 +104,40 @@ class Service:
     # --------------------------------------------------------------------- query
     def query(self, query: str, tenant: str, max_hops: int | None, t_arrival: float | None = None) -> tuple[int, dict]:
         """``t_arrival`` (perf_counter) is taken when the request reaches the event loop, so queue wait for a worker
-        thread is included in the recorded latency; otherwise the SRE agent is blind to saturation."""
+        thread is included in the recorded latency; otherwise the SRE agent is blind to saturation.
+
+        The SRE gate and the Observability trace are nodes inside the query graph; this method only maps the graph's final
+        state to an HTTP response and records failures that abort the graph before its observe node."""
         with self._lock:
             self._in_flight += 1
             inflight = self._in_flight
         t0 = t_arrival if t_arrival is not None else time.perf_counter()
         try:
-            allow, reason = self.sre.circuit_breaker_check(inflight)
-            if not allow:
-                served = self._serve_cache_only(query, tenant, t0)
-                if served:
-                    return 200, served
-                self._record_failure(query, tenant, t0, f"circuit_open:{reason}")
-                return 503, {"error": "circuit_open", "reason": reason, "detail": "SRE circuit breaker active; no cached answer available"}
             try:
-                st = self.engine.run(query, tenant, max_hops)
+                st = self.engine.run(query, tenant, max_hops, in_flight=inflight, t_arrival=t0)
             except DatastoreThrottled as e:
+                self.sre.report_probe_result(False)
                 self._record_failure(query, tenant, t0, str(e))
                 return 503, {"error": "datastore_throttled", "retry_after_ms": round(e.retry_after_ms),
                              "detail": "graph store request-unit budget exceeded; retry shortly"}
-            except LLMRateLimited as e:
+            except LLMRateLimited:
+                self.sre.report_probe_result(False)
                 self._record_failure(query, tenant, t0, "http_429")
                 return 503, {"error": "rate_limited", "detail": "upstream model rate limit; retry shortly"}
-            if reason == "half_open_probe":
+            if st.get("gate_denied") and not st.get("cache_hit") and not st.get("blocked"):
+                return 503, {"error": "circuit_open", "reason": st.get("gate"),
+                             "detail": "SRE circuit breaker active; no cached answer available"}
+            if st.get("gate") == "half_open_probe":
                 self.sre.report_probe_result(True)
-            body = self._body(st, t0)
-            self.obs.record(self._trace(st, tenant, query, body))
+            body = self._body(st)
+            if st.get("gate_denied") and st.get("cache_hit"):
+                body["degraded"] = "circuit_open_serving_cache"
             self._maybe_scan()
             return 200, body
+
         finally:
             with self._lock:
                 self._in_flight -= 1
-
-    def _serve_cache_only(self, query: str, tenant: str, t0: float) -> dict | None:
-        qvec = self.engine.emb.encode_query(query)
-        val, sim = self.engine.cache.get(tenant, qvec)
-        if val is None:
-            return None
-        ms = round((time.perf_counter() - t0) * 1000, 1)
-        sg = val["sg"]
-        body = {"answer": val["answer"], "citations": [], "blocked": False, "cache_hit": True, "insufficient_evidence": val["insufficient"],
-                "subgraph": self._sub(sg), "degraded": "circuit_open_serving_cache", "trace_id": None,
-                "metrics": {"latency_ms": ms, "stages": {"cache": ms}, "tokens": {"baseline": 0, "optimized": 0, "reduction_pct": 100.0},
-                            "faithfulness": val["faithfulness"], "max_hops_used": runtime.max_hops}}
-        body["trace_id"] = self.obs.record(self._trace({"cache_hit": True, "faithfulness": val["faithfulness"], "stage_ms": {"cache": ms},
-                                                        "tokens": body["metrics"]["tokens"], "max_hops": runtime.max_hops, "model": "cache"},
-                                                       tenant, query, body))
-        return body
 
     def _record_failure(self, query: str, tenant: str, t0: float, err: str) -> None:
         self.obs.record({"tenant_id": tenant, "query_hash": hashlib.sha256(query.encode()).hexdigest()[:12], "ok": False,
@@ -135,11 +149,12 @@ class Service:
         return {"nodes": [{"id": i, "name": e.get("name", i), "type": e.get("type", "")} for i, e in sg.entities.items()],
                 "edges": [{"id": e.id, "head": e.head, "relation": e.relation, "tail": e.tail, "weight": e.weight} for e in sg.edges]}
 
-    def _body(self, st: dict, t0: float) -> dict:
-        ms = round((time.perf_counter() - t0) * 1000, 1)
+    def _body(self, st: dict) -> dict:
+        ms = st.get("latency_ms", 0.0)
+        tid = st.get("trace_id") or None
         if st.get("blocked"):
             return {"answer": st["answer"], "citations": [], "blocked": True, "block_reason": st.get("block_reason"), "cache_hit": False,
-                    "insufficient_evidence": False, "subgraph": {"nodes": [], "edges": []}, "trace_id": None,
+                    "insufficient_evidence": False, "subgraph": {"nodes": [], "edges": []}, "trace_id": tid,
                     "metrics": {"latency_ms": ms, "stages": st.get("stage_ms", {}), "tokens": {"baseline": 0, "optimized": 0, "reduction_pct": 0.0},
                                 "faithfulness": 1.0, "max_hops_used": 0}}
         sg = st["sg"]
@@ -150,18 +165,11 @@ class Service:
         for doc, ref in dict.fromkeys(iter_citations(st["answer"])):
             cites.append({"doc_id": doc, "ref_id": ref, "text": chunk_text.get(ref) or edge_text.get(ref, "")})
         return {"answer": st["answer"], "citations": cites, "blocked": False, "cache_hit": bool(st.get("cache_hit")),
-                "insufficient_evidence": bool(st.get("insufficient")), "subgraph": self._sub(sg), "trace_id": None,
-                "metrics": {"latency_ms": ms, "stages": {**st.get("stage_ms", {}), "total": ms}, "tokens": st.get("tokens") or {},
+                "insufficient_evidence": bool(st.get("insufficient")), "subgraph": self._sub(sg), "trace_id": tid,
+                "metrics": {"latency_ms": ms, "stages": st.get("stage_ms", {}), "tokens": st.get("tokens") or {},
                             "faithfulness": st.get("faithfulness"), "max_hops_used": st.get("max_hops") or runtime.max_hops,
-                            "model": st.get("model"), "phi_findings": st.get("phi_findings", [])}}
-
-    def _trace(self, st: dict, tenant: str, query: str, body: dict) -> dict:
-        m = body["metrics"] if "metrics" in body else {}
-        return {"tenant_id": tenant, "query_hash": hashlib.sha256(query.encode()).hexdigest()[:12], "ok": True,
-                "blocked": bool(body.get("blocked")), "cache_hit": bool(body.get("cache_hit")), "latency_ms": m.get("latency_ms", 0.0),
-                "stage_ms": m.get("stages", {}), "tokens": m.get("tokens", {}), "max_hops_used": m.get("max_hops_used"),
-                "faithfulness": m.get("faithfulness"), "recall_proxy": st.get("recall_proxy"), "plan": st.get("plan"), "model": m.get("model") or st.get("model"),
-                **({"error": st["error"]} if st.get("error") else {})}
+                            "model": st.get("model"), "phi_findings": st.get("phi_findings", []),
+                            "recall_proxy": st.get("recall_proxy")}}
 
     # ---------------------------------------------------------------------- kpis
     def kpis(self) -> dict:

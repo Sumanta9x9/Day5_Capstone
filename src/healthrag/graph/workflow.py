@@ -1,12 +1,15 @@
 """The cyclic LangGraph StateGraph for a single query.
 
-guard -> cache_lookup -> [hit -> finalize] | entity_link -> retrieve -> synthesize -> verify
-         -> (low faithfulness and attempts < 2 ? synthesize : scrub) -> finalize
-The Observability node runs after the answer is built (post-execution telemetry). SRE/RCA are separate agents
-wired in api/service.py (health check + circuit breaker before the graph; incident handling after).
+sre_gate -> guard -> cache -> [hit -> scrub] | retrieve -> synthesize -> verify
+         -> (low faithfulness and attempts < 2 ? synthesize : scrub) -> finalize -> observe
+
+``sre_gate`` (SRE circuit breaker / load throttle, before the Red Team guard) and ``observe`` (Observability, post-execution
+telemetry) are real nodes of this graph. They reach the agents through injected ``hooks`` so the engine itself holds no
+handle that could mutate runtime state; the SRE <-> RCA <-> human loop is the second graph in ``incident_graph.py``.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import time
 from typing import Any, TypedDict
@@ -30,7 +33,21 @@ from .retrieval import Subgraph, render_baseline, render_chunks, render_triples,
 MIN_EVIDENCE_SIM = 0.62  # below this top chunk similarity (and no named entity) => insufficient evidence
 
 
+class Hooks:
+    """Callables injected by the application service. Defaults make the Engine usable standalone (tests, red-team suite)."""
+
+    def __init__(self, sre_gate=None, observe=None) -> None:
+        self.sre_gate = sre_gate or (lambda in_flight: (True, "closed"))
+        self.observe = observe or (lambda trace: None)
+
+
 class QState(TypedDict, total=False):
+    in_flight: int
+    t_arrival: float
+    gate: str
+    gate_denied: bool
+    trace_id: str
+    latency_ms: float
     query: str
     tenant: str
     max_hops: int
@@ -57,7 +74,9 @@ class QState(TypedDict, total=False):
 
 
 class Engine:
-    def __init__(self, store: GraphVectorStore | None = None, cache: SemanticCache | None = None) -> None:
+    def __init__(self, store: GraphVectorStore | None = None, cache: SemanticCache | None = None,
+                 hooks: Hooks | None = None) -> None:
+        self.hooks = hooks or Hooks()
         self.store = store or GraphVectorStore()
         self.cache = cache or SemanticCache()
         self.guard = RedTeamGuard()
@@ -72,6 +91,12 @@ class Engine:
         return sm
 
     # ----- nodes -----
+    def n_sre_gate(self, s: QState) -> QState:
+        """SRE health gate: circuit breaker + load throttle (max_hops 3 -> 1). A denied request may still be served from cache."""
+        t0 = time.perf_counter()
+        allow, reason = self.hooks.sre_gate(s.get("in_flight", 0))
+        return {"gate": reason, "gate_denied": not allow, "stage_ms": self._t(s, "sre_gate", t0)}
+
     def n_guard(self, s: QState) -> QState:
         t0 = time.perf_counter()
         v = self.guard.inspect(s["query"])
@@ -154,6 +179,24 @@ class Engine:
         clean, findings = scrub_phi(s["answer"])
         return {"answer": clean, "phi_findings": findings}
 
+    def n_observe(self, s: QState) -> QState:
+        """Observability, post-execution: build the structured trace (latency measured from request arrival) and record it."""
+        ms = round((time.perf_counter() - s["t_arrival"]) * 1000, 1) if s.get("t_arrival") else sum((s.get("stage_ms") or {}).values())
+        sm = {**(s.get("stage_ms") or {}), "total": ms}
+        tokens = s.get("tokens") or {}
+        trace = {"tenant_id": s["tenant"], "query_hash": hashlib.sha256(s["query"].encode()).hexdigest()[:12],
+                 "ok": not (s.get("gate_denied") and not s.get("cache_hit")), "blocked": bool(s.get("blocked")),
+                 "cache_hit": bool(s.get("cache_hit")), "latency_ms": ms, "stage_ms": sm, "tokens": tokens,
+                 "max_hops_used": s.get("max_hops") or runtime.max_hops, "faithfulness": s.get("faithfulness"),
+                 "recall_proxy": s.get("recall_proxy"), "plan": s.get("plan"), "model": s.get("model"),
+                 "gate": s.get("gate")}
+        if s.get("error"):
+            trace["error"] = s["error"]
+        if s.get("gate_denied") and not s.get("cache_hit"):
+            trace["error"] = f"circuit_open:{s.get('gate')}"
+        tid = self.hooks.observe(trace)
+        return {"trace_id": tid or "", "latency_ms": ms, "stage_ms": sm}
+
     def n_finalize(self, s: QState) -> QState:
         if s.get("blocked"):
             return {"answer": "Request blocked by the Red Team guardrail. Rephrase as a policy, formulary or interaction question.",
@@ -171,7 +214,9 @@ class Engine:
 
     @staticmethod
     def r_cache(s: QState) -> str:
-        return "scrub" if s.get("cache_hit") else "retrieve"
+        if s.get("cache_hit"):
+            return "scrub"
+        return "finalize" if s.get("gate_denied") else "retrieve"    # circuit open and no cached answer: do no graph/LLM work
 
     @staticmethod
     def r_verify(s: QState) -> str:
@@ -182,38 +227,56 @@ class Engine:
 
     def _build(self):
         g = StateGraph(QState)
-        for name, fn in [("guard", self.n_guard), ("cache", self.n_cache), ("retrieve", self.n_retrieve),
+        for name, fn in [("sre_gate", self.n_sre_gate), ("guard", self.n_guard), ("cache", self.n_cache), ("retrieve", self.n_retrieve),
                          ("synthesize", self.n_synthesize), ("verify", self.n_verify), ("scrub", self.n_scrub),
-                         ("finalize", self.n_finalize)]:
+                         ("finalize", self.n_finalize), ("observe", self.n_observe)]:
             g.add_node(name, fn)
-        g.set_entry_point("guard")
+        g.set_entry_point("sre_gate")
+        g.add_edge("sre_gate", "guard")
         g.add_conditional_edges("guard", self.r_guard, {"finalize": "finalize", "cache": "cache"})
-        g.add_conditional_edges("cache", self.r_cache, {"scrub": "scrub", "retrieve": "retrieve"})
+        g.add_conditional_edges("cache", self.r_cache, {"scrub": "scrub", "retrieve": "retrieve", "finalize": "finalize"})
         g.add_edge("retrieve", "synthesize")
         g.add_edge("synthesize", "verify")
         g.add_conditional_edges("verify", self.r_verify, {"synthesize": "synthesize", "scrub": "scrub"})
         g.add_edge("scrub", "finalize")
-        g.add_edge("finalize", END)
+        g.add_edge("finalize", "observe")
+        g.add_edge("observe", END)
         return g.compile()
 
-    def run(self, query: str, tenant: str | None = None, max_hops: int | None = None) -> QState:
+    def run(self, query: str, tenant: str | None = None, max_hops: int | None = None, *, in_flight: int = 0,
+            t_arrival: float | None = None) -> QState:
         return self.graph.invoke({"query": query, "tenant": tenant or settings.default_tenant, "max_hops": max_hops or 0,
-                                  "stage_ms": {}})
+                                  "stage_ms": {}, "in_flight": in_flight, "t_arrival": t_arrival or time.perf_counter()})
 
     @staticmethod
     def topology() -> dict:
-        nodes = [("guard", "Red Team guard", "guard"), ("cache", "Semantic cache", "cache"), ("retrieve", "Hybrid retrieve + prune", "retrieve"),
-                 ("synthesize", "CO-STAR synthesis", "llm"), ("verify", "Citation verifier", "verify"), ("scrub", "PHI scrubber", "tool"),
-                 ("finalize", "Finalize + cache write", "node"), ("observability", "Observability agent", "agent"),
-                 ("sre", "SRE agent", "agent"), ("rca", "RCA agent", "agent"), ("human", "Human approval", "human"),
-                 ("runbook", "Runbook", "store")]
-        edges = [("guard", "cache", ""), ("guard", "finalize", "blocked"), ("cache", "scrub", "hit"), ("cache", "retrieve", "miss"),
-                 ("retrieve", "synthesize", ""), ("synthesize", "verify", ""), ("verify", "synthesize", "low faithfulness"),
-                 ("verify", "scrub", ""), ("scrub", "finalize", ""), ("finalize", "observability", ""),
-                 ("observability", "sre", "threshold breach"), ("sre", "runbook", "lookup"), ("sre", "rca", "unknown incident"),
-                 ("rca", "human", "proposal"), ("human", "runbook", "approve")]
-        return {"nodes": [{"id": i, "label": l, "kind": k} for i, l, k in nodes],
-                "edges": [{"source": a, "target": b, **({"label": c} if c else {})} for a, b, c in edges]}
+        """The REAL topology: read from the compiled query graph and the compiled incident graph (``get_graph()``)."""
+        from .incident_graph import full_topology
+        return full_topology(_engine_graph_for_topology().graph)
+
+
+QUERY_NODES = {
+    "sre_gate": ("SRE health gate", "agent"), "guard": ("Red Team guard", "guard"), "cache": ("Semantic cache", "cache"),
+    "retrieve": ("Hybrid retrieve + prune", "retrieve"), "synthesize": ("CO-STAR synthesis", "llm"),
+    "verify": ("Citation verifier", "verify"), "scrub": ("PHI scrubber", "tool"), "finalize": ("Finalize + cache write", "node"),
+    "observe": ("Observability", "agent"),
+}
+QUERY_EDGE_LABELS = {("guard", "finalize"): "blocked", ("cache", "scrub"): "hit", ("cache", "retrieve"): "miss",
+                     ("cache", "finalize"): "circuit open", ("verify", "synthesize"): "low faithfulness"}
+
+
+_topology_engine: "Engine | None" = None
+
+
+def _engine_graph_for_topology() -> "Engine":
+    """A throwaway Engine shell (no store/embedder load) is enough to compile the graph for introspection."""
+    global _topology_engine
+    if _topology_engine is None:
+        e = Engine.__new__(Engine)
+        e.hooks = Hooks()
+        e.graph = e._build()
+        _topology_engine = e
+    return _topology_engine
 
 
 def evidence_of(sg: Subgraph) -> dict[str, str]:
