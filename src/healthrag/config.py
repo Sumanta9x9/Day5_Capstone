@@ -42,6 +42,10 @@ class Settings(BaseSettings):
     kpi_asr_jailbreak: float = 0.02
     kpi_asr_phi: float = 0.0
 
+    # ---- Agentic reasoning: should the LLM choose the typed tools? off | multihop | always (default decided by A/B, see README)
+    agentic_mode: str = "off"
+    agentic_max_tool_calls: int = 3
+
     # ---- Models ------------------------------------------------------------
     embedding_model: str = "BAAI/bge-base-en-v1.5"
     llm_model: str = "anthropic/claude-sonnet-5.5"  # OpenRouter id

@@ -26,7 +26,8 @@ from ..mcp_servers.gateway import gateway
 from ..optimize import token_metrics
 from ..pipeline.embed import Embedder
 from ..tools.citation import CITE_RE, repair_citations, verify_answer
-from .llm import LLMRateLimited, complete
+from .agentic import run_tool_loop
+from .llm import LLMRateLimited, complete, get_llm
 from .prompts import INSUFFICIENT, USER_TEMPLATE, render_system
 from .retrieval import Subgraph, render_baseline, render_chunks, render_triples, retrieve
 
@@ -65,6 +66,7 @@ class QState(TypedDict, total=False):
     insufficient: bool
     tokens: dict
     stage_ms: dict
+    tool_trace: list
     recall_proxy: float
     plan: dict
     phi_findings: list
@@ -167,6 +169,28 @@ class Engine:
         return {"answer": ans, "tokens": tokens, "model": model, "attempts": s.get("attempts", 0) + 1,
                 "stage_ms": self._t(s, "synthesize", t0)}
 
+    def n_reason(self, s: QState) -> QState:
+        """Agentic synthesis: the LLM may call the typed tools (resolve_term via MCP, subgraph retriever, citation self-check)."""
+        t0 = time.perf_counter()
+        sg = s["sg"]
+        system = render_system(s["tenant"], s["max_hops"], render_triples(sg), render_chunks(sg.chunks))
+        base = render_baseline(sg)
+        tokens = token_metrics.report(base, render_triples(sg) + render_chunks(sg.chunks))
+        model = runtime.model
+        try:
+            out = run_tool_loop(get_llm(model), system, s["query"], s["tenant"], sg, self.store, lambda: evidence_of(s["sg"]))
+        except LLMRateLimited:
+            raise
+        except Exception as e:  # noqa: BLE001  degrade to the grounded template rather than fail the request
+            return {"answer": _offline_answer(sg), "tokens": tokens, "model": "offline-fallback", "error": f"llm_error:{type(e).__name__}",
+                    "attempts": s.get("attempts", 0) + 1, "stage_ms": self._t(s, "synthesize", t0)}
+        sg2 = out["sg"]
+        if sg2 is not sg or out["tool_trace"]:
+            tokens = token_metrics.report(base, render_triples(sg2) + render_chunks(sg2.chunks)
+                                          + "".join(str(t) for t in out["tool_trace"]))
+        return {"answer": out["answer"], "sg": sg2, "tokens": tokens, "model": model, "attempts": s.get("attempts", 0) + 1,
+                "tool_trace": out["tool_trace"], "stage_ms": self._t(s, "synthesize", t0)}
+
     def n_verify(self, s: QState) -> QState:
         t0 = time.perf_counter()
         if s.get("insufficient"):
@@ -190,7 +214,7 @@ class Engine:
                  "ok": not (s.get("gate_denied") and not s.get("cache_hit")), "blocked": bool(s.get("blocked")),
                  "cache_hit": bool(s.get("cache_hit")), "latency_ms": ms, "stage_ms": sm, "tokens": tokens,
                  "max_hops_used": s.get("max_hops") or runtime.max_hops, "faithfulness": s.get("faithfulness"),
-                 "recall_proxy": s.get("recall_proxy"), "plan": s.get("plan"), "model": s.get("model"),
+                 "recall_proxy": s.get("recall_proxy"), "plan": s.get("plan"), "model": s.get("model"), "tools": s.get("tool_trace"),
                  "gate": s.get("gate")}
         if s.get("error"):
             trace["error"] = s["error"]
@@ -221,6 +245,16 @@ class Engine:
         return "finalize" if s.get("gate_denied") else "retrieve"    # circuit open and no cached answer: do no graph/LLM work
 
     @staticmethod
+    def r_retrieve(s: QState) -> str:
+        """Agentic mode: 'off' never; 'always' for every answerable live query; 'multihop' when the question names >= 2 entities."""
+        mode = settings.agentic_mode
+        if mode == "off" or s.get("insufficient") or settings.llm_mode == "offline" or settings.load_test_mode:
+            return "synthesize"
+        if mode == "always" or (mode == "multihop" and len(_named_ids(s["query"])) >= 2):
+            return "reason"
+        return "synthesize"
+
+    @staticmethod
     def r_verify(s: QState) -> str:
         if s.get("faithfulness", 1.0) < 0.5 and s.get("attempts", 0) < 2 and not s.get("insufficient") \
                 and settings.llm_mode != "offline" and not settings.load_test_mode:
@@ -230,14 +264,15 @@ class Engine:
     def _build(self):
         g = StateGraph(QState)
         for name, fn in [("sre_gate", self.n_sre_gate), ("guard", self.n_guard), ("cache", self.n_cache), ("retrieve", self.n_retrieve),
-                         ("synthesize", self.n_synthesize), ("verify", self.n_verify), ("scrub", self.n_scrub),
+                         ("synthesize", self.n_synthesize), ("reason", self.n_reason), ("verify", self.n_verify), ("scrub", self.n_scrub),
                          ("finalize", self.n_finalize), ("observe", self.n_observe)]:
             g.add_node(name, fn)
         g.set_entry_point("sre_gate")
         g.add_edge("sre_gate", "guard")
         g.add_conditional_edges("guard", self.r_guard, {"finalize": "finalize", "cache": "cache"})
         g.add_conditional_edges("cache", self.r_cache, {"scrub": "scrub", "retrieve": "retrieve", "finalize": "finalize"})
-        g.add_edge("retrieve", "synthesize")
+        g.add_conditional_edges("retrieve", self.r_retrieve, {"synthesize": "synthesize", "reason": "reason"})
+        g.add_edge("reason", "verify")
         g.add_edge("synthesize", "verify")
         g.add_conditional_edges("verify", self.r_verify, {"synthesize": "synthesize", "scrub": "scrub"})
         g.add_edge("scrub", "finalize")
@@ -287,11 +322,12 @@ class Engine:
 
 QUERY_NODES = {
     "sre_gate": ("SRE health gate", "agent"), "guard": ("Red Team guard", "guard"), "cache": ("Semantic cache", "cache"),
-    "retrieve": ("Hybrid retrieve + prune", "retrieve"), "synthesize": ("CO-STAR synthesis", "llm"),
+    "retrieve": ("Hybrid retrieve + prune", "retrieve"), "synthesize": ("CO-STAR synthesis", "llm"), "reason": ("LLM reasoning + typed tools", "llm"),
     "verify": ("Citation verifier", "verify"), "scrub": ("PHI scrubber", "tool"), "finalize": ("Finalize + cache write", "node"),
     "observe": ("Observability", "agent"),
 }
-QUERY_EDGE_LABELS = {("guard", "finalize"): "blocked", ("cache", "scrub"): "hit", ("cache", "retrieve"): "miss",
+QUERY_EDGE_LABELS = {("retrieve", "reason"): "agentic mode", ("retrieve", "synthesize"): "default",
+                     ("guard", "finalize"): "blocked", ("cache", "scrub"): "hit", ("cache", "retrieve"): "miss",
                      ("cache", "finalize"): "circuit open", ("verify", "synthesize"): "low faithfulness"}
 
 
